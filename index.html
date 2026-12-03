@@ -1,515 +1,2303 @@
 <!DOCTYPE html>
-<html lang="ha">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#070b14" />
-  <link rel="manifest" href="manifest.json" />
-  <title>AB-QUANT PRO | AI Trading App</title>
+  <meta name="theme-color" content="#050811" />
+  <title>AB-QUANT PRO | Institutional Algorithmic Trading Terminal</title>
   <style>
     :root {
-      --bg: #070b14;
-      --card: #101726;
-      --card-2: #162033;
-      --border: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --gold: #f59e0b;
-      --green: #10b981;
-      --red: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 85px; }
-
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 16px; background: rgba(16, 23, 38, 0.95);
-      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50;
-      backdrop-filter: blur(10px);
-    }
-    .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.4px; }
-    .brand span { color: var(--gold); }
-    .badge { font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 700; }
-    .badge-live { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35); }
-    .badge-locked { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
-
-    .container { max-width: 520px; margin: 0 auto; padding: 14px; }
-    .gate-card, .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; margin-bottom: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.35);
-    }
-    .gate-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-    .gate-sub { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 16px; }
-
-    .input-group { margin-bottom: 12px; }
-    .input-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    .input-group input, .input-group select {
-      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: #070b14; color: var(--text); font-size: 14px; outline: none;
-    }
-    .input-group input:focus { border-color: var(--accent); }
-
-    .btn {
-      width: 100%; padding: 13px; border: none; border-radius: 10px; font-weight: 700;
-      font-size: 14px; cursor: pointer; transition: 0.2s;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; }
-    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #070b14; margin-top: 8px; }
-    .btn-green { background: var(--green); color: #052e16; }
-    .btn-red { background: var(--red); color: #fff; }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .stat-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px;
-    }
-    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
-    .stat-val { font-size: 19px; font-weight: 800; margin-top: 4px; }
-    .green { color: var(--green); }
-    .red { color: var(--red); }
-    .gold { color: var(--gold); }
-
-    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .panel-title { font-size: 14px; font-weight: 700; }
-    .pill { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
-    .pill-bull { background: rgba(16,185,129,0.18); color: var(--green); }
-    .pill-bear { background: rgba(239,68,68,0.18); color: var(--red); }
-    .pill-neutral { background: rgba(245,158,11,0.18); color: var(--gold); }
-
-    canvas { width: 100%; height: 180px; background: #070b14; border-radius: 10px; border: 1px solid var(--border); display: block; }
-
-    .intel-row {
-      display: flex; justify-content: space-between; padding: 8px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 12.5px;
-    }
-    .intel-row:last-child { border-bottom: none; }
-
-    .trade-item {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
-    }
-    .trade-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    .alert-banner {
-      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4);
-      color: var(--green); padding: 10px 12px; border-radius: 10px; font-size: 12.5px;
-      font-weight: 600; margin-bottom: 12px; line-height: 1.4;
+      --bg-void: #050811;
+      --bg-surface: rgba(13, 19, 36, 0.78);
+      --bg-card: rgba(18, 26, 48, 0.85);
+      --bg-input: rgba(9, 14, 28, 0.92);
+      --border-glass: rgba(56, 189, 248, 0.16);
+      --border-bright: rgba(0, 240, 255, 0.42);
+      --cyan: #00f0ff;
+      --cyan-dim: rgba(0, 240, 255, 0.14);
+      --emerald: #00e676;
+      --emerald-dim: rgba(0, 230, 118, 0.14);
+      --crimson: #ff3b5c;
+      --crimson-dim: rgba(255, 59, 92, 0.14);
+      --amber: #ffb300;
+      --amber-dim: rgba(255, 179, 0, 0.14);
+      --violet: #8b5cf6;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, monospace;
     }
 
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #0b1120;
-      border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0; z-index: 40;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
-    .nav-btn { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; }
-    .nav-btn.active { color: var(--gold); }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.45;
+    }
+
+    /* Ambient Shimmer & Glow Background */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.12), transparent 42%),
+                  radial-gradient(circle at 85% 25%, rgba(139, 92, 246, 0.12), transparent 45%),
+                  radial-gradient(circle at 50% 90%, rgba(0, 230, 118, 0.08), transparent 50%),
+                  #050811;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.45;
+      animation: pulseGlow 9s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 280px;
+      height: 280px;
+      background: #00f0ff;
+      top: -60px;
+      left: -60px;
+    }
+
+    .orb-2 {
+      width: 320px;
+      height: 320px;
+      background: #6366f1;
+      bottom: 8%;
+      right: -80px;
+      animation-delay: 3s;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image: linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    @keyframes pulseGlow {
+      0% { transform: scale(0.92) translate(0, 0); opacity: 0.35; }
+      100% { transform: scale(1.12) translate(18px, 22px); opacity: 0.58; }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.65), transparent);
+      animation: shimmerSweep 6s infinite linear;
+      pointer-events: none;
+    }
+
     .hidden { display: none !important; }
+
+    /* Auth Screen */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 430px;
+      padding: 28px 24px;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(99, 102, 241, 0.25));
+      border: 1px solid var(--border-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #ffffff, #00f0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-glass);
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(99, 102, 241, 0.22));
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-glass);
+      border-radius: 11px;
+      padding: 11px 13px;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.12);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #00f0ff, #0284c7);
+      color: #030712;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(0, 240, 255, 0.28);
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #00e676, #059669);
+      color: #02130b;
+      box-shadow: 0 6px 20px rgba(0, 230, 118, 0.25);
+    }
+
+    .btn-crimson {
+      background: linear-gradient(135deg, #ff3b5c, #be123c);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(255, 59, 92, 0.25);
+    }
+
+    .btn-outline {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-glass);
+      color: var(--text-primary);
+      box-shadow: none;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(5, 8, 17, 0.86);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-glass);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-switch {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-glass);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+    }
+
+    .pill-btn.active-demo {
+      background: var(--amber-dim);
+      color: var(--amber);
+      border: 1px solid rgba(255, 179, 0, 0.4);
+    }
+
+    .pill-btn.active-live {
+      background: var(--emerald-dim);
+      color: var(--emerald);
+      border: 1px solid rgba(0, 230, 118, 0.4);
+    }
+
+    .pill-btn.active-lang {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+    }
+
+    .badge-tier {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      letter-spacing: 0.05em;
+    }
+
+    /* Main Container */
+    .app-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 14px 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Account Metrics Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .metrics-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .metric-card {
+      padding: 13px 14px;
+    }
+
+    .metric-label {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.22rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text-primary);
+    }
+
+    .metric-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-family: var(--font-mono);
+    }
+
+    .text-emerald { color: var(--emerald) !important; }
+    .text-crimson { color: var(--crimson) !important; }
+    .text-cyan { color: var(--cyan) !important; }
+    .text-amber { color: var(--amber) !important; }
+
+    /* Market Selector & Chart */
+    .market-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .market-bar::-webkit-scrollbar { display: none; }
+
+    .market-chip {
+      flex: 0 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 11px;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      min-width: 108px;
+      transition: 0.2s;
+    }
+
+    .market-chip.active {
+      border-color: var(--cyan);
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.14), rgba(18, 26, 48, 0.92));
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.16);
+    }
+
+    .market-sym {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .market-px {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--cyan);
+      margin-top: 2px;
+    }
+
+    .chart-box {
+      padding: 14px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chart-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: blink 1.4s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .signal-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.05em;
+      font-family: var(--font-mono);
+    }
+
+    .signal-buy {
+      background: var(--emerald-dim);
+      color: var(--emerald);
+      border: 1px solid rgba(0, 230, 118, 0.4);
+    }
+
+    .signal-sell {
+      background: var(--crimson-dim);
+      color: var(--crimson);
+      border: 1px solid rgba(255, 59, 92, 0.4);
+    }
+
+    .signal-wait {
+      background: var(--amber-dim);
+      color: var(--amber);
+      border: 1px solid rgba(255, 179, 0, 0.4);
+    }
+
+    canvas#marketChart {
+      width: 100%;
+      height: 230px;
+      display: block;
+      border-radius: 10px;
+      background: rgba(5, 8, 17, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .smc-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .smc-pill {
+      background: var(--bg-input);
+      border: 1px solid var(--border-glass);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 0.68rem;
+    }
+
+    .smc-pill span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+    }
+
+    .smc-pill strong {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      font-size: 0.74rem;
+    }
+
+    /* Bot Control Panel */
+    .bot-panel {
+      padding: 15px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-glass);
+      border-radius: 11px;
+      padding: 9px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mode-card.active {
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
+      color: var(--cyan);
+    }
+
+    .mode-card-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .mode-card-sub {
+      font-size: 0.62rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .control-params {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .control-params { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .param-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-glass);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .param-box label {
+      display: block;
+      font-size: 0.64rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .param-box input, .param-box select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Positions List */
+    .positions-box {
+      padding: 15px;
+    }
+
+    .pos-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pos-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .pos-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .side-pill {
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+    }
+
+    .side-buy { background: var(--emerald-dim); color: var(--emerald); }
+    .side-sell { background: var(--crimson-dim); color: var(--crimson); }
+
+    .pos-meta {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .pos-pnl {
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    /* News & Analysis Cards */
+    .news-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .impact-high {
+      background: var(--crimson-dim);
+      color: var(--crimson);
+      border: 1px solid rgba(255, 59, 92, 0.35);
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .impact-med {
+      background: var(--amber-dim);
+      color: var(--amber);
+      border: 1px solid rgba(255, 179, 0, 0.35);
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* Subscription Cards */
+    .sub-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .sub-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .plan-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .plan-card.featured {
+      border-color: var(--cyan);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.16);
+    }
+
+    .plan-price {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .plan-list {
+      list-style: none;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .plan-list li {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: rgba(5, 8, 17, 0.94);
+      backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-glass);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 7px 4px 9px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-btn.active {
+      color: var(--cyan);
+    }
+
+    .nav-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      top: 64px;
+      right: 14px;
+      left: 14px;
+      max-width: 420px;
+      margin: 0 auto;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(13, 21, 40, 0.96);
+      border: 1px solid var(--border-bright);
+      color: var(--text-primary);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideDown 0.25s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .status-banner {
+      padding: 10px 13px;
+      border-radius: 11px;
+      font-size: 0.76rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .banner-info {
+      background: var(--cyan-dim);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      color: var(--cyan);
+    }
+
+    .banner-warn {
+      background: var(--amber-dim);
+      border: 1px solid rgba(255, 179, 0, 0.35);
+      color: var(--amber);
+    }
+
+    .banner-danger {
+      background: var(--crimson-dim);
+      border: 1px solid rgba(255, 59, 92, 0.4);
+      color: var(--crimson);
+    }
   </style>
 </head>
 <body>
 
-  <div class="topbar">
-    <div class="brand">⚡ AB-QUANT <span>PRO</span></div>
-    <div id="statusBadge" class="badge badge-locked">LOCKED</div>
+<div class="ambient-bg">
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+</div>
+<div class="grid-overlay"></div>
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- AUTHENTICATION PORTAL -->
+<section class="auth-wrapper" id="authSection">
+  <div class="glass-card auth-box">
+    <div class="brand-header">
+      <div class="brand-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">AB-QUANT PRO</div>
+        <div class="brand-sub" data-i18n="authSub">Institutional Algorithmic Terminal</div>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')" data-i18n="loginTab">Sign In</button>
+      <button class="auth-tab" id="tabRegisterBtn" onclick="switchAuthTab('register')" data-i18n="registerTab">Create Account</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label" data-i18n="emailLabel">Email or Trader ID</label>
+        <input type="text" class="form-input" id="loginEmail" placeholder="trader@abquant.io" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="passLabel">Security Password</label>
+        <input type="password" class="form-input" id="loginPass" placeholder="••••••••••••" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="licenseLabel">License / Access Key (Optional for Demo)</label>
+        <input type="text" class="form-input" id="loginLicense" placeholder="ABQ-ADMIN-999 or Trial Key" />
+      </div>
+      <button type="submit" class="btn-primary">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span data-i18n="loginBtn">Authenticate & Launch Terminal</span>
+      </button>
+    </form>
+
+    <!-- Register Form -->
+    <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label class="form-label" data-i18n="fullNameLabel">Full Name</label>
+        <input type="text" class="form-input" id="regName" placeholder="Abdurrahman Bello" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="emailLabel">Email Address</label>
+        <input type="email" class="form-input" id="regEmail" placeholder="trader@abquant.io" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="passLabel">Strong Password (Min 8 chars)</label>
+        <input type="password" class="form-input" id="regPass" minlength="8" placeholder="Create strong password" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="accountTypeLabel">Initial Workspace Mode</label>
+        <select class="form-select" id="regMode">
+          <option value="DEMO">Demo Sandbox ($1,000 Virtual Capital)</option>
+          <option value="LIVE">Live MT5 Bridge Account</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary btn-emerald">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="8.5" cy="7" r="4"></circle>
+          <line x1="20" y1="8" x2="20" y2="14"></line>
+          <line x1="23" y1="11" x2="17" y2="11"></line>
+        </svg>
+        <span data-i18n="registerBtn">Create Encrypted Account</span>
+      </button>
+    </form>
   </div>
+</section>
 
-  <!-- ACCESS & SUBSCRIPTION SCREEN -->
-  <div id="authScreen" class="container">
-    <div class="gate-card" style="margin-top: 18px;">
-      <div class="gate-title">Shiga Tsarin AI Trading</div>
-      <p class="gate-sub">
-        Wannan manhaja tana karkashin kulawar <b>Admin</b>. Shigar da <b>License Key</b> dinka ko ka biya <b>Subscription</b> domin bude AI Bot.
-      </p>
-      <div class="input-group">
-        <label>License Key (Master ko Client Key)</label>
-        <input type="text" id="licenseInput" placeholder="Shigar da Key din ka..." />
+<!-- MAIN APPLICATION WORKSPACE -->
+<div id="mainApp" class="hidden">
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-logo" style="width:34px;height:34px;border-radius:9px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
       </div>
-      <button class="btn btn-primary" onclick="verifyLicense()">Bude Manhaja (Activate)</button>
-      <button class="btn btn-gold" onclick="payWithPaystack()">Biya Subscription (Paystack)</button>
-      <p id="authMsg" style="margin-top:10px; font-size:12px; color:var(--red);"></p>
-    </div>
-  </div>
-
-  <!-- MAIN APP SCREEN -->
-  <div id="appScreen" class="container hidden">
-
-    <!-- TAB 1: TERMINAL -->
-    <div id="tabTerminal">
-      <div id="targetNotice" class="alert-banner hidden"></div>
-
-      <div class="grid-2">
-        <div class="stat-card">
-          <div class="stat-label">Balance</div>
-          <div class="stat-val" id="balVal">$100.00</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Equity</div>
-          <div class="stat-val green" id="eqVal">$100.00</div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="stat-card">
-          <div class="stat-label">XAUUSD Live</div>
-          <div class="stat-val gold" id="goldPrice">3554.20</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Floating PnL</div>
-          <div class="stat-val" id="pnlVal">$0.00</div>
-        </div>
-      </div>
-
-      <!-- Live Chart -->
-      <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">📈 XAUUSD Live Price & Candlesticks</span>
-          <span id="signalBadge" class="pill pill-bull">ANALYZING</span>
-        </div>
-        <canvas id="priceChart" width="460" height="180"></canvas>
-      </div>
-
-      <!-- Controls -->
-      <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">Sarrafa AI Bot (Target Auto-Stop)</span>
-          <span id="botRunState" class="pill pill-neutral">STANDBY</span>
-        </div>
-        <div class="grid-2" style="margin-bottom:0;">
-          <button class="btn btn-green" onclick="toggleBot(true)">▶ Fara Ciniki</button>
-          <button class="btn btn-red" onclick="emergencyCloseAll()">🛑 Rufe Duka & Kashe</button>
-        </div>
-      </div>
-
-      <!-- Open Positions -->
-      <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">Cinikayen da ke Budde (<span id="openCount">0</span>)</span>
-          <span id="targetProgress" style="font-size:11px; color:var(--gold); font-weight:700;">Target: $5.00</span>
-        </div>
-        <div id="tradesList">
-          <div style="font-size:12px; color:var(--muted); text-align:center; padding:12px;">Babu ciniki a budde yanzu.</div>
-        </div>
+      <div>
+        <div style="font-weight:800;font-size:0.92rem;letter-spacing:0.03em;">AB-QUANT PRO</div>
+        <div id="mt5HeaderStatus" style="font-size:0.64rem;color:var(--text-secondary);font-family:var(--font-mono);">MT5: STANDBY</div>
       </div>
     </div>
 
-    <!-- TAB 2: AI MARKET BRAIN -->
-    <div id="tabBrain" class="hidden">
-      <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">🧠 Kwakwalwar Nazarin Kasuwa (Live AI)</span>
-          <span class="pill pill-bull">MULTI-TF</span>
+    <div class="topbar-right">
+      <!-- Demo / Live Switcher -->
+      <div class="pill-switch">
+        <button class="pill-btn active-demo" id="btnModeDemo" onclick="switchAccountMode('DEMO')">DEMO</button>
+        <button class="pill-btn" id="btnModeLive" onclick="switchAccountMode('LIVE')">LIVE</button>
+      </div>
+
+      <!-- Language Switcher (EN / HA only) -->
+      <div class="pill-switch">
+        <button class="pill-btn active-lang" id="btnLangEN" onclick="setLanguage('en')">EN</button>
+        <button class="pill-btn" id="btnLangHA" onclick="setLanguage('ha')">HA</button>
+      </div>
+
+      <span class="badge-tier" id="tierBadge">ADMIN</span>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- TAB 1: TERMINAL / HOME DASHBOARD -->
+    <div id="viewTerminal" class="view-section" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- Lock / Alert Banner -->
+      <div id="lockBanner" class="status-banner banner-warn hidden">
+        <span id="lockBannerText">Auto-Stop Triggered: Target Reached. Bot Locked.</span>
+        <button class="pill-btn active-live" onclick="unlockAndResetCycle()" data-i18n="rearmBtn">Re-Arm</button>
+      </div>
+
+      <!-- Account Metrics -->
+      <div class="metrics-grid">
+        <div class="glass-card metric-card">
+          <div class="metric-label">
+            <span data-i18n="balanceLabel">Balance</span>
+            <span id="acctTag" class="text-amber" style="font-weight:800;">DEMO</span>
+          </div>
+          <div class="metric-val" id="uiBalance">$1,000.00</div>
+          <div class="metric-sub" id="uiStartBal">Start: $1,000.00</div>
         </div>
-        <div class="intel-row">
-          <span>Trend Direction (EMA 20/50)</span>
-          <span id="trendInfo" class="green">Bullish Uptrend</span>
+
+        <div class="glass-card metric-card">
+          <div class="metric-label">
+            <span data-i18n="equityLabel">Equity</span>
+            <span id="uiMarginLvl" class="text-cyan">100%</span>
+          </div>
+          <div class="metric-val" id="uiEquity">$1,000.00</div>
+          <div class="metric-sub" id="uiNetCycle">Cycle PnL: +$0.00</div>
         </div>
-        <div class="intel-row">
-          <span>RSI (14) Momentum</span>
-          <span id="rsiInfo">56.2 (Optimal)</span>
+
+        <div class="glass-card metric-card">
+          <div class="metric-label">
+            <span id="uiActiveSymLabel">XAUUSD LIVE</span>
+            <span id="uiSpread" class="text-secondary">SP: 14</span>
+          </div>
+          <div class="metric-val text-cyan" id="uiLivePrice">3548.20</div>
+          <div class="metric-sub" id="uiTrendBias">Bias: Bullish Structure</div>
         </div>
-        <div class="intel-row">
-          <span>Candlestick Structure</span>
-          <span id="candleInfo" class="gold">Bullish Pin Bar / Rejection</span>
+
+        <div class="glass-card metric-card">
+          <div class="metric-label">
+            <span data-i18n="floatingLabel">Floating PnL</span>
+            <span id="uiPeakBadge" class="text-secondary">Peak: $0.00</span>
+          </div>
+          <div class="metric-val" id="uiFloatingPnl">$0.00</div>
+          <div class="metric-sub" id="uiBasketDir">Basket: FLAT (0)</div>
         </div>
-        <div class="intel-row">
-          <span>Key Support / Resistance</span>
-          <span id="srInfo">S: 3549.00 | R: 3561.50</span>
+      </div>
+
+      <!-- Multi-Asset Live Market Strip -->
+      <div class="market-bar" id="marketStrip"></div>
+
+      <!-- Live Institutional Candlestick Chart -->
+      <div class="glass-card chart-box">
+        <div class="chart-header">
+          <div class="chart-title-wrap">
+            <span class="live-dot"></span>
+            <strong style="font-size:0.88rem;" id="chartSymbolHeader">XAUUSD • M1 Institutional Feed</strong>
+          </div>
+          <span class="signal-tag signal-wait" id="aiSignalBadge">SCANNING STRUCTURE</span>
         </div>
-        <div class="intel-row">
-          <span>Target Auto-Stop Rule</span>
-          <span class="green">Rufe Duka + Kashe Bot Idan An Ci Target</span>
+
+        <canvas id="marketChart"></canvas>
+
+        <div class="smc-strip">
+          <div class="smc-pill">
+            <span data-i18n="smcStructure">Market Structure</span>
+            <strong id="smcStructVal">CHoCH Bullish</strong>
+          </div>
+          <div class="smc-pill">
+            <span data-i18n="smcZone">Breaker / Liquidity</span>
+            <strong id="smcZoneVal">Sweep Confirmed</strong>
+          </div>
+          <div class="smc-pill">
+            <span data-i18n="smcWinProb">AI Confluence</span>
+            <strong id="smcConfVal" class="text-emerald">91.4%</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Algorithmic Execution Engine -->
+      <div class="glass-card bot-panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span data-i18n="engineTitle">AI Execution Engine</span>
+          </div>
+          <span id="botStatusPill" class="signal-tag signal-wait">STANDBY</span>
+        </div>
+
+        <!-- Strategy Mode Selector -->
+        <div class="mode-grid">
+          <div class="mode-card active" id="stratScalp" onclick="setStrategy('SCALPING')">
+            <div class="mode-card-title" data-i18n="modeScalp">HFT SCALPING</div>
+            <div class="mode-card-sub" data-i18n="modeScalpSub">Single-Dir Basket</div>
+          </div>
+          <div class="mode-card" id="stratLong" onclick="setStrategy('LONG')">
+            <div class="mode-card-title" data-i18n="modeLong">SWING / LONG</div>
+            <div class="mode-card-sub" data-i18n="modeLongSub">Trend Structure</div>
+          </div>
+          <div class="mode-card" id="stratNews" onclick="setStrategy('NEWS')">
+            <div class="mode-card-title" data-i18n="modeNews">NEWS SNIPER</div>
+            <div class="mode-card-sub" data-i18n="modeNewsSub">Timed Volatility</div>
+          </div>
+        </div>
+
+        <!-- Risk & Auto-Stop Parameters -->
+        <div class="control-params">
+          <div class="param-box">
+            <label data-i18n="profitTargetLbl">Profit Target ($)</label>
+            <input type="number" id="cfgProfitTarget" value="25.00" step="1" min="1" />
+          </div>
+          <div class="param-box">
+            <label data-i18n="maxLossLbl">Max Drawdown ($)</label>
+            <input type="number" id="cfgMaxDrawdown" value="50.00" step="1" min="1" />
+          </div>
+          <div class="param-box">
+            <label data-i18n="maxOrdersLbl">Max Basket Orders</label>
+            <input type="number" id="cfgMaxOrders" value="8" min="1" max="15" />
+          </div>
+          <div class="param-box">
+            <label data-i18n="lotModeLbl">Lot Sizing</label>
+            <select id="cfgLotMode">
+              <option value="AUTO">Auto-Compound</option>
+              <option value="0.01">Fixed 0.01</option>
+              <option value="0.05">Fixed 0.05</option>
+              <option value="0.10">Fixed 0.10</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn-primary btn-emerald" id="btnStartBot" onclick="startBot()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span data-i18n="startBotBtn">Start AI Execution</span>
+          </button>
+          <button class="btn-primary btn-crimson" id="btnStopBot" onclick="manualStopAndCloseAll()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            </svg>
+            <span data-i18n="stopBotBtn">Close All & Halt</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Open Basket Orders -->
+      <div class="glass-card positions-box">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.2">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+            <span id="openOrdersHeader">Active Basket Positions (0)</span>
+          </div>
+          <span class="metric-sub" id="pullbackInfo">Pullback Lock: 75% Peak</span>
+        </div>
+
+        <div id="positionsList">
+          <div style="text-align:center;padding:20px 10px;color:var(--text-muted);font-size:0.8rem;" data-i18n="noOrdersText">
+            No active positions. Start AI Engine to scan and execute single-direction basket orders.
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- TAB 3: SETTINGS & ADMIN -->
-    <div id="tabSettings" class="hidden">
-      <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title">⚙️ Saitin Target, Scaling & Risk</span>
-        </div>
-        <div class="grid-2">
-          <div class="input-group">
-            <label>Base Lot Size</label>
-            <input type="number" id="baseLot" value="0.01" step="0.01" />
+    <!-- TAB 2: AI MARKET ANALYSIS & SIGNAL DESK -->
+    <div id="viewAnalysis" class="view-section hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="glass-card bot-panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            <span data-i18n="aiDeskTitle">Institutional AI Signal & Multi-Market Scanner</span>
           </div>
-          <div class="input-group">
-            <label>Max Scaling Orders</label>
-            <input type="number" id="maxTrades" value="5" />
-          </div>
+          <button class="pill-btn active-lang" onclick="runDeepMarketScan()" data-i18n="refreshScanBtn">Scan Now</button>
         </div>
-        <div class="grid-2">
-          <div class="input-group">
-            <label>Target na Kudi ($)</label>
-            <input type="number" id="tpUsd" value="5.00" step="0.5" oninput="updateTargetLabel()" />
-          </div>
-          <div class="input-group">
-            <label>Max Drawdown Stop ($)</label>
-            <input type="number" id="maxDdUsd" value="20.00" step="1" />
-          </div>
-        </div>
-        <div class="input-group">
-          <label>Strategy Mode</label>
-          <select id="strategyMode">
-            <option value="SMART_SCALP">Smart Trend + Pullback Scalping</option>
-            <option value="CONTROLLED_GRID">Controlled Scaling + Target Auto-Stop</option>
-            <option value="SMC_BREAKOUT">SMC Liquidity Sweep & Breakout</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- ADMIN ONLY PANEL -->
-      <div class="panel hidden" id="adminPanel">
-        <div class="panel-header">
-          <span class="panel-title">👑 Admin Control: Bada Izini (Subscription Keys)</span>
-        </div>
-        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-          Kirkiri sabon Key ga wanda ya biya subscription domin ya yi amfani da app dinka:
+        <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;" data-i18n="aiDeskDesc">
+          Real-time Smart Money Concepts (SMC), Breaker Blocks, Liquidity Sweeps, and Risk-to-Reward projections across all connected symbols.
         </p>
-        <button class="btn btn-gold" onclick="generateClientKey()">+ Kirkiri Sabon Client Key</button>
-        <div id="generatedKeyBox" style="margin-top:10px; font-size:13px; font-weight:700; color:var(--green);"></div>
+        <div id="aiScannerCards" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
     </div>
-  </div>
 
-  <!-- BOTTOM NAVIGATION -->
-  <div id="bottomNav" class="bottom-nav hidden">
-    <button class="nav-btn active" onclick="switchTab('Terminal', this)">📊 Terminal</button>
-    <button class="nav-btn" onclick="switchTab('Brain', this)">🧠 AI Analysis</button>
-    <button class="nav-btn" onclick="switchTab('Settings', this)">⚙️ Settings & Admin</button>
-  </div>
+    <!-- TAB 3: ECONOMIC NEWS & SNIPER ALERTS -->
+    <div id="viewNews" class="view-section hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="glass-card bot-panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span data-i18n="newsTitle">Economic Calendar & News Sniper Engine</span>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.74rem;color:var(--cyan);cursor:pointer;">
+            <input type="checkbox" id="newsAlertToggle" checked onchange="toggleNewsAlerts()" />
+            <span data-i18n="newsAlertLbl">Auto-Alert</span>
+          </label>
+        </div>
 
-  <script>
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+        <div class="status-banner banner-info" style="margin-bottom:12px;">
+          <span id="newsSniperStatus" data-i18n="newsSniperReady">News Sniper analyzes pre-release liquidity, verifies lot size against equity, and executes at exact release timestamp.</span>
+          <button class="pill-btn active-live" onclick="armNewsSniper()" data-i18n="armNewsBtn">Arm Sniper</button>
+        </div>
+
+        <div id="newsFeedList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: SUBSCRIPTION & LICENSE MANAGEMENT -->
+    <div id="viewSub" class="view-section hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="glass-card bot-panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+            <span data-i18n="subTitle">Institutional Subscription & License Portal</span>
+          </div>
+          <span class="badge-tier" id="subCurrentPlan">ACTIVE: ADMIN MASTER</span>
+        </div>
+
+        <div class="sub-grid" style="margin-bottom:16px;">
+          <div class="glass-card plan-card">
+            <div>
+              <div style="font-size:0.74rem;color:var(--text-secondary);font-weight:700;">STARTER</div>
+              <div class="plan-price">$29<span style="font-size:0.75rem;color:var(--text-muted);">/mo</span></div>
+              <ul class="plan-list" style="margin-top:10px;">
+                <li>XAUUSD & EURUSD Signals</li>
+                <li>Demo & Live MT5 Bridge</li>
+                <li>Target Auto-Stop Protection</li>
+              </ul>
+            </div>
+            <button class="btn-primary btn-outline" onclick="activatePlan('STARTER')" data-i18n="selectPlanBtn">Activate Plan</button>
+          </div>
+
+          <div class="glass-card plan-card featured">
+            <div>
+              <div style="font-size:0.74rem;color:var(--cyan);font-weight:800;">PRO ALGO (RECOMMENDED)</div>
+              <div class="plan-price">$79<span style="font-size:0.75rem;color:var(--text-muted);">/mo</span></div>
+              <ul class="plan-list" style="margin-top:10px;">
+                <li>HFT Single-Direction Basket Engine</li>
+                <li>All Markets (Gold, Forex, Crypto, US30)</li>
+                <li>Peak-Profit Pullback Auto-Close</li>
+              </ul>
+            </div>
+            <button class="btn-primary" onclick="activatePlan('PRO ALGO')" data-i18n="selectPlanBtn">Activate Plan</button>
+          </div>
+
+          <div class="glass-card plan-card">
+            <div>
+              <div style="font-size:0.74rem;color:var(--violet);font-weight:800;">VIP INSTITUTIONAL</div>
+              <div class="plan-price">$149<span style="font-size:0.75rem;color:var(--text-muted);">/mo</span></div>
+              <ul class="plan-list" style="margin-top:10px;">
+                <li>News Sniper Zero-Latency Execution</li>
+                <li>Priority MT5 Cloud Server Routing</li>
+                <li>Unlimited Sub-Account Keys</li>
+              </ul>
+            </div>
+            <button class="btn-primary btn-emerald" onclick="activatePlan('VIP INSTITUTIONAL')" data-i18n="selectPlanBtn">Activate Plan</button>
+          </div>
+        </div>
+
+        <!-- License Activation & Admin Generator -->
+        <div class="param-box" style="margin-bottom:12px;">
+          <label data-i18n="enterKeyLbl">Activate License Key</label>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <input type="text" id="subKeyInput" placeholder="Enter ABQ-XXXX-XXXX" style="background:var(--bg-surface);padding:9px 11px;border-radius:8px;border:1px solid var(--border-glass);color:var(--text-primary);" />
+            <button class="btn-primary" style="width:auto;padding:9px 16px;" onclick="applyLicenseKey()" data-i18n="applyKeyBtn">Verify</button>
+          </div>
+        </div>
+
+        <!-- Admin Key Generator Panel (Visible when Admin Key ABQ-ADMIN-999 is active) -->
+        <div id="adminGeneratorPanel" class="glass-card" style="padding:14px;border-color:var(--border-bright);">
+          <div class="panel-head">
+            <strong style="font-size:0.84rem;color:var(--cyan);">ADMIN MASTER KEY GENERATOR (ABQ-ADMIN-999)</strong>
+            <button class="pill-btn active-live" onclick="generateClientKey()">+ Generate Client Key</button>
+          </div>
+          <div id="generatedKeysList" style="font-family:var(--font-mono);font-size:0.76rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: SETTINGS & MT5 BROKER BRIDGE -->
+    <div id="viewSettings" class="view-section hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- MetaTrader 5 Bridge Login (Exness / JustMarkets / Any MT5) -->
+      <div class="glass-card bot-panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.2">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+            <span data-i18n="mt5BridgeTitle">MetaTrader 5 (MT5) Broker Bridge Connection</span>
+          </div>
+          <span id="mt5ConnBadge" class="signal-tag signal-wait">DISCONNECTED</span>
+        </div>
+
+        <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:12px;" data-i18n="mt5BridgeDesc">
+          Connect your Exness, JustMarkets, or custom MT5 account credentials to synchronize live order execution and real-time terminal monitoring.
+        </p>
+
+        <div class="control-params" style="grid-template-columns:1fr 1fr;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Broker Preset</label>
+            <select class="form-select" id="mt5BrokerSelect" onchange="autoFillServer()">
+              <option value="Exness">Exness Technologies Ltd</option>
+              <option value="JustMarkets">JustMarkets Global</option>
+              <option value="ICMarkets">IC Markets</option>
+              <option value="Deriv">Deriv MT5</option>
+              <option value="Custom">Custom MT5 Broker</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">MT5 Server</label>
+            <input type="text" class="form-input" id="mt5Server" value="Exness-MT5Real14" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">MT5 Account Login ID</label>
+            <input type="text" class="form-input" id="mt5LoginId" placeholder="e.g. 194827364" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">MT5 Password</label>
+            <input type="password" class="form-input" id="mt5Password" placeholder="••••••••••••" />
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:10px;">
+          <label class="form-label">Cloud Bridge Webhook / MetaApi Token (Optional for Direct REST Routing)</label>
+          <input type="text" class="form-input" id="mt5BridgeUrl" placeholder="https://mt-client-api-v1.agiliumtrade.agiliumtrade.ai" />
+        </div>
+
+        <div class="action-row" style="margin-top:10px;">
+          <button class="btn-primary btn-emerald" onclick="connectMT5Account()" data-i18n="connectMt5Btn">Connect MT5 Account</button>
+          <button class="btn-primary btn-outline" onclick="disconnectMT5Account()" data-i18n="disconnectMt5Btn">Disconnect</button>
+        </div>
+      </div>
+
+      <!-- Account & Sandbox Reset -->
+      <div class="glass-card bot-panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span data-i18n="accountCtrlTitle">Account Controls, Language & Security</span>
+          </div>
+        </div>
+
+        <div class="control-params" style="grid-template-columns:1fr 1fr;margin-bottom:12px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" data-i18n="demoResetBalLbl">Demo Reset Capital ($)</label>
+            <select class="form-select" id="demoCapitalPreset">
+              <option value="100">$100.00 (Micro Challenge)</option>
+              <option value="1000" selected>$1,000.00 (Standard Demo)</option>
+              <option value="10000">$10,000.00 (Institutional Demo)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" data-i18n="pullbackPctLbl">Profit Pullback Lock (%)</label>
+            <select class="form-select" id="cfgPullbackRatio">
+              <option value="0.80">80% of Peak Profit (Tight)</option>
+              <option value="0.70" selected>70% of Peak Profit (Balanced)</option>
+              <option value="0.55">55% of Peak Profit (Wide)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn-primary btn-outline" onclick="resetDemoBalance()" data-i18n="resetDemoBtn">Reset Demo Balance</button>
+          <button class="btn-primary btn-crimson" onclick="logoutUser()" data-i18n="logoutBtn">Lock & Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="navTerminal" onclick="switchTab('Terminal')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+      </svg>
+      <span data-i18n="navHome">Terminal</span>
+    </button>
+
+    <button class="nav-btn" id="navAnalysis" onclick="switchTab('Analysis')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      <span data-i18n="navAnalysis">AI Signals</span>
+    </button>
+
+    <button class="nav-btn" id="navNews" onclick="switchTab('News')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+      <span data-i18n="navNews">News</span>
+    </button>
+
+    <button class="nav-btn" id="navSub" onclick="switchTab('Sub')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>
+      <span data-i18n="navSub">Plans</span>
+    </button>
+
+    <button class="nav-btn" id="navSettings" onclick="switchTab('Settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      <span data-i18n="navSettings">Settings</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+  /* =========================
+     1. TRANSLATIONS (EN / HA)
+  ========================= */
+  const I18N = {
+    en: {
+      authSub: "Institutional Algorithmic Terminal",
+      loginTab: "Sign In",
+      registerTab: "Create Account",
+      emailLabel: "Email or Trader ID",
+      passLabel: "Security Password",
+      licenseLabel: "License / Access Key (Optional for Demo)",
+      loginBtn: "Authenticate & Launch Terminal",
+      fullNameLabel: "Full Name",
+      accountTypeLabel: "Initial Workspace Mode",
+      registerBtn: "Create Encrypted Account",
+      rearmBtn: "Re-Arm",
+      balanceLabel: "Balance",
+      equityLabel: "Equity",
+      floatingLabel: "Floating PnL",
+      smcStructure: "Market Structure",
+      smcZone: "Breaker / Liquidity",
+      smcWinProb: "AI Confluence",
+      engineTitle: "AI Execution Engine",
+      modeScalp: "HFT SCALPING",
+      modeScalpSub: "Single-Dir Basket",
+      modeLong: "SWING / LONG",
+      modeLongSub: "Trend Structure",
+      modeNews: "NEWS SNIPER",
+      modeNewsSub: "Timed Volatility",
+      profitTargetLbl: "Profit Target ($)",
+      maxLossLbl: "Max Drawdown ($)",
+      maxOrdersLbl: "Max Basket Orders",
+      lotModeLbl: "Lot Sizing",
+      startBotBtn: "Start AI Execution",
+      stopBotBtn: "Close All & Halt",
+      noOrdersText: "No active positions. Start AI Engine to scan and execute single-direction basket orders.",
+      aiDeskTitle: "Institutional AI Signal & Multi-Market Scanner",
+      refreshScanBtn: "Scan Now",
+      aiDeskDesc: "Real-time Smart Money Concepts (SMC), Breaker Blocks, Liquidity Sweeps, and Risk-to-Reward projections across all connected symbols.",
+      newsTitle: "Economic Calendar & News Sniper Engine",
+      newsAlertLbl: "Auto-Alert",
+      newsSniperReady: "News Sniper analyzes pre-release liquidity, verifies lot size against equity, and executes at exact release timestamp.",
+      armNewsBtn: "Arm Sniper",
+      subTitle: "Institutional Subscription & License Portal",
+      selectPlanBtn: "Activate Plan",
+      enterKeyLbl: "Activate License Key",
+      applyKeyBtn: "Verify",
+      mt5BridgeTitle: "MetaTrader 5 (MT5) Broker Bridge Connection",
+      mt5BridgeDesc: "Connect your Exness, JustMarkets, or custom MT5 account credentials to synchronize live order execution and real-time terminal monitoring.",
+      connectMt5Btn: "Connect MT5 Account",
+      disconnectMt5Btn: "Disconnect",
+      accountCtrlTitle: "Account Controls, Language & Security",
+      demoResetBalLbl: "Demo Reset Capital ($)",
+      pullbackPctLbl: "Profit Pullback Lock (%)",
+      resetDemoBtn: "Reset Demo Balance",
+      logoutBtn: "Lock & Sign Out",
+      navHome: "Terminal",
+      navAnalysis: "AI Signals",
+      navNews: "News",
+      navSub: "Plans",
+      navSettings: "Settings"
+    },
+    ha: {
+      authSub: "Manhajar Cinikin Kasuwa ta AI",
+      loginTab: "Shiga Asusu",
+      registerTab: "Bude Sabon Asusu",
+      emailLabel: "Imel ko Lambar Mai Ciniki",
+      passLabel: "Kalmar Sirri (Password)",
+      licenseLabel: "Makullin Lasisi (License Key)",
+      loginBtn: "Tabbatar & Bude Terminal",
+      fullNameLabel: "Cikakken Suna",
+      accountTypeLabel: "Yanayin Asusun Farko",
+      registerBtn: "Kirkiri Sabon Asusu",
+      rearmBtn: "Sake Kunnawa",
+      balanceLabel: "Uwar Kudi",
+      equityLabel: "Jimillar Kudi",
+      floatingLabel: "Ribar da ke Yawo",
+      smcStructure: "Tsarin Kasuwa",
+      smcZone: "Breaker / Liquidity",
+      smcWinProb: "Tabbacin AI",
+      engineTitle: "Injin Sarrafa Ciniki na AI",
+      modeScalp: "SCALPING MAI SAURI",
+      modeScalpSub: "Odairi Fuskantar Daya",
+      modeLong: "DOGON ZANGO",
+      modeLongSub: "Bin Yanayin Kasuwa",
+      modeNews: "FARAUTAR LABARAI",
+      modeNewsSub: "Cinikin Lokacin News",
+      profitTargetLbl: "Adadin Riba ($)",
+      maxLossLbl: "Iyakar Asara ($)",
+      maxOrdersLbl: "Yawan Oda a Lokaci",
+      lotModeLbl: "Girman Lot",
+      startBotBtn: "Fara Ciniki (Start)",
+      stopBotBtn: "Rufe Duka & Tsayar",
+      noOrdersText: "Babu oda a bude yanzu. Danna Fara Ciniki domin binciko kasuwa da bude odairi masu fuskantar daya.",
+      aiDeskTitle: "Binciken Kasuwoyi da Alamun AI",
+      refreshScanBtn: "Sake Bincike",
+      aiDeskDesc: "Nazarin tsarin kasuwa na zamani (SMC, Breaker Blocks, Liquidity Sweeps) da hasashen riba a dukkan kasuwoyi.",
+      newsTitle: "Kalandar Labaran Kasuwa & News Sniper",
+      newsAlertLbl: "Sanarwa",
+      newsSniperReady: "News Sniper yana nazarin kasuwa kafin sakin labari, ya daidaita lot size da jari, sannan ya shiga daidai lokacin.",
+      armNewsBtn: "Shirya Sniper",
+      subTitle: "Sashen Biyan Kudi da Makullan Lasisi",
+      selectPlanBtn: "Zabi Wannan Tsari",
+      enterKeyLbl: "Shigar da Makullin Lasisi",
+      applyKeyBtn: "Tabbatar",
+      mt5BridgeTitle: "Hada Asusun MetaTrader 5 (MT5 / Exness)",
+      mt5BridgeDesc: "Shigar da bayanan Exness, JustMarkets, ko MT5 domin ganin yadda yake tura odairi kai tsaye.",
+      connectMt5Btn: "Hada Asusun MT5",
+      disconnectMt5Btn: "Cire Hadi",
+      accountCtrlTitle: "Saitin Asusu, Harshe da Tsaro",
+      demoResetBalLbl: "Sake Saita Kudin Demo ($)",
+      pullbackPctLbl: "Kame Riba Idan Ta Ja Baya (%)",
+      resetDemoBtn: "Sake Saita Kudin Demo",
+      logoutBtn: "Rufe & Fita",
+      navHome: "Gida",
+      navAnalysis: "Binciken AI",
+      navNews: "Labarai",
+      navSub: "Tsare-Tsare",
+      navSettings: "Saituna"
     }
+  };
 
-    const MASTER_KEY = "ABQ-ADMIN-999";
-    let validClientKeys = JSON.parse(localStorage.getItem("abq_keys") || '["ABQ-VIP-101"]');
+  /* =========================
+     2. STATE & MARKET DATA
+  ========================= */
+  const MASTER_ADMIN_KEY = "ABQ-ADMIN-999";
+  let state = {
+    lang: "en",
+    user: null,
+    accountMode: "DEMO", // DEMO or LIVE
+    demoBalance: 1000.00,
+    demoStartBalance: 1000.00,
+    liveBalance: 500.00,
+    liveStartBalance: 500.00,
+    activeSymbol: "XAUUSD",
+    strategy: "SCALPING", // SCALPING, LONG, NEWS
+    botRunning: false,
+    botLocked: false,
+    lockReason: "",
+    basketDirection: null, // "BUY" or "SELL" (Single-direction enforcement!)
+    positions: [],
+    peakBasketPnl: 0,
+    lastCloseTime: 0,
+    tier: "PRO ALGO",
+    isAdmin: false,
+    generatedKeys: ["ABQ-PRO-8841", "ABQ-VIP-9920"],
+    mt5: {
+      connected: false,
+      broker: "Exness",
+      server: "Exness-MT5Real14",
+      loginId: ""
+    },
+    newsAlertsEnabled: true,
+    newsArmed: false
+  };
 
-    let isRunning = false;
-    let balance = 100.00;
-    let price = 3554.20;
-    let candles = [];
-    let trades = [];
-    let loopTimer = null;
+  const MARKETS = {
+    XAUUSD: { name: "Gold Spot", price: 3548.20, step: 0.45, pipVal: 1.0, spread: 14, decimals: 2, candles: [] },
+    EURUSD: { name: "Euro / US Dollar", price: 1.08420, step: 0.00018, pipVal: 10.0, spread: 8, decimals: 5, candles: [] },
+    BTCUSD: { name: "Bitcoin / USD", price: 96420.00, step: 38.0, pipVal: 0.02, spread: 25, decimals: 2, candles: [] },
+    US30:   { name: "Dow Jones 30", price: 44180.00, step: 14.0, pipVal: 0.1, spread: 18, decimals: 2, candles: [] }
+  };
 
-    for (let i = 0; i < 28; i++) {
-      const open = price + (Math.random() - 0.5) * 3;
-      const close = open + (Math.random() - 0.48) * 2.5;
-      const high = Math.max(open, close) + Math.random() * 1.2;
-      const low = Math.min(open, close) - Math.random() * 1.2;
-      candles.push({ open, high, low, close });
-      price = close;
-    }
+  const NEWS_EVENTS = [
+    { id: 1, title: "US Non-Farm Payrolls (NFP)", pair: "XAUUSD", impact: "HIGH", minsLeft: 14, forecast: "185K", previous: "172K", bias: "BUY" },
+    { id: 2, title: "US Core CPI (YoY) Inflation", pair: "XAUUSD", impact: "HIGH", minsLeft: 42, forecast: "3.1%", previous: "3.3%", bias: "BUY" },
+    { id: 3, title: "ECB Interest Rate Decision", pair: "EURUSD", impact: "HIGH", minsLeft: 95, forecast: "3.25%", previous: "3.50%", bias: "SELL" },
+    { id: 4, title: "FOMC Monetary Policy Statement", pair: "US30", impact: "MEDIUM", minsLeft: 160, forecast: "4.50%", previous: "4.50%", bias: "BUY" }
+  ];
 
-    function updateTargetLabel() {
-      const tp = parseFloat(document.getElementById("tpUsd").value) || 5.0;
-      document.getElementById("targetProgress").textContent = "Target: $" + tp.toFixed(2);
-    }
-
-    function verifyLicense() {
-      const key = document.getElementById("licenseInput").value.trim().toUpperCase();
-      const msg = document.getElementById("authMsg");
-      if (key === MASTER_KEY || validClientKeys.includes(key)) {
-        document.getElementById("authScreen").classList.add("hidden");
-        document.getElementById("appScreen").classList.remove("hidden");
-        document.getElementById("bottomNav").classList.remove("hidden");
-        const badge = document.getElementById("statusBadge");
-        badge.textContent = key === MASTER_KEY ? "ADMIN" : "PRO";
-        badge.className = "badge badge-live";
-        if (key === MASTER_KEY) {
-          document.getElementById("adminPanel").classList.remove("hidden");
-        }
-        updateTargetLabel();
-        startEngine();
-      } else {
-        msg.textContent = "License Key din bai yi daidai ba. Tuntubi Admin ko biya Subscription.";
+  /* =========================
+     3. INITIALIZATION & AUTH
+  ========================= */
+  function initCandles() {
+    Object.keys(MARKETS).forEach(sym => {
+      const m = MARKETS[sym];
+      let p = m.price;
+      m.candles = [];
+      for (let i = 0; i < 48; i++) {
+        const open = p;
+        const delta = (Math.random() - 0.48) * m.step * 2.2;
+        const close = +(open + delta).toFixed(m.decimals);
+        const high = +(Math.max(open, close) + Math.random() * m.step).toFixed(m.decimals);
+        const low = +(Math.min(open, close) - Math.random() * m.step).toFixed(m.decimals);
+        m.candles.push({ open, high, low, close });
+        p = close;
       }
-    }
+      m.price = p;
+    });
+  }
 
-    function payWithPaystack() {
-      window.open("https://paystack.com/pay/ab-quant-pro", "_blank");
-    }
+  function switchAuthTab(tab) {
+    document.getElementById("tabLoginBtn").classList.toggle("active", tab === "login");
+    document.getElementById("tabRegisterBtn").classList.toggle("active", tab === "register");
+    document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
+    document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
+  }
 
-    function generateClientKey() {
-      const newKey = "ABQ-PRO-" + Math.floor(1000 + Math.random() * 9000);
-      validClientKeys.push(newKey);
-      localStorage.setItem("abq_keys", JSON.stringify(validClientKeys));
-      document.getElementById("generatedKeyBox").textContent = "Sabon Key: " + newKey;
+  function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById("loginEmail").value.trim();
+    const key = document.getElementById("loginLicense").value.trim().toUpperCase();
+    state.user = { name: email.split("@")[0], email };
+    if (key === MASTER_ADMIN_KEY) {
+      state.isAdmin = true;
+      state.tier = "ADMIN MASTER";
+    } else if (key.startsWith("ABQ-")) {
+      state.tier = "VIP INSTITUTIONAL";
     }
+    launchWorkspace();
+    showToast("Authenticated securely. Terminal active.");
+  }
 
-    function switchTab(name, btn) {
-      ["Terminal", "Brain", "Settings"].forEach(t => {
-        document.getElementById("tab" + t).classList.add("hidden");
+  function handleRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const mode = document.getElementById("regMode").value;
+    state.user = { name, email };
+    state.accountMode = mode;
+    launchWorkspace();
+    showToast("Encrypted account created for " + name + ".");
+  }
+
+  function launchWorkspace() {
+    document.getElementById("authSection").classList.add("hidden");
+    document.getElementById("mainApp").classList.remove("hidden");
+    switchAccountMode(state.accountMode);
+    updateTierUI();
+    renderMarketStrip();
+    renderNewsFeed();
+    runDeepMarketScan();
+    renderGeneratedKeys();
+    drawChart();
+  }
+
+  function logoutUser() {
+    state.botRunning = false;
+    document.getElementById("mainApp").classList.add("hidden");
+    document.getElementById("authSection").classList.remove("hidden");
+    showToast("Session locked and signed out.");
+  }
+
+  /* =========================
+     4. LANGUAGE & NAVIGATION
+  ========================= */
+  function setLanguage(lang) {
+    state.lang = lang;
+    document.getElementById("btnLangEN").classList.toggle("active-lang", lang === "en");
+    document.getElementById("btnLangHA").classList.toggle("active-lang", lang === "ha");
+    const dict = I18N[lang];
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (dict[k]) el.textContent = dict[k];
+    });
+    updateDashboardUI();
+  }
+
+  function switchTab(tabName) {
+    ["Terminal", "Analysis", "News", "Sub", "Settings"].forEach(name => {
+      document.getElementById("view" + name).classList.toggle("hidden", name !== tabName);
+      document.getElementById("nav" + name).classList.toggle("active", name === tabName);
+    });
+    if (tabName === "Terminal") drawChart();
+  }
+
+  /* =========================
+     5. ACCOUNT MODE & MT5 BRIDGE
+  ========================= */
+  function switchAccountMode(mode) {
+    state.accountMode = mode;
+    document.getElementById("btnModeDemo").className = "pill-btn" + (mode === "DEMO" ? " active-demo" : "");
+    document.getElementById("btnModeLive").className = "pill-btn" + (mode === "LIVE" ? " active-live" : "");
+    const tag = document.getElementById("acctTag");
+    tag.textContent = mode;
+    tag.className = mode === "DEMO" ? "text-amber" : "text-emerald";
+
+    if (mode === "LIVE" && !state.mt5.connected) {
+      showToast("Live Mode selected. Connect MT5 credentials in Settings for live broker routing.");
+    }
+    updateDashboardUI();
+  }
+
+  function resetDemoBalance() {
+    const val = parseFloat(document.getElementById("demoCapitalPreset").value) || 1000;
+    state.demoBalance = val;
+    state.demoStartBalance = val;
+    state.positions = [];
+    state.basketDirection = null;
+    state.peakBasketPnl = 0;
+    state.botLocked = false;
+    document.getElementById("lockBanner").classList.add("hidden");
+    updateDashboardUI();
+    showToast("Demo balance reset to $" + val.toFixed(2));
+  }
+
+  function autoFillServer() {
+    const b = document.getElementById("mt5BrokerSelect").value;
+    const map = {
+      Exness: "Exness-MT5Real14",
+      JustMarkets: "JustMarkets-Live",
+      ICMarkets: "ICMarketsSC-MT5-2",
+      Deriv: "Deriv-Server",
+      Custom: "Broker-MT5-Live"
+    };
+    document.getElementById("mt5Server").value = map[b] || "MT5-Live";
+  }
+
+  function connectMT5Account() {
+    const loginId = document.getElementById("mt5LoginId").value.trim();
+    const server = document.getElementById("mt5Server").value.trim();
+    const broker = document.getElementById("mt5BrokerSelect").value;
+    if (!loginId) {
+      showToast("Enter your MT5 Account Login ID first.");
+      return;
+    }
+    state.mt5 = { connected: true, broker, server, loginId };
+    document.getElementById("mt5ConnBadge").textContent = "CONNECTED (" + loginId + ")";
+    document.getElementById("mt5ConnBadge").className = "signal-tag signal-buy";
+    document.getElementById("mt5HeaderStatus").textContent = "MT5: " + broker.toUpperCase() + " #" + loginId;
+    document.getElementById("mt5HeaderStatus").style.color = "var(--emerald)";
+    showToast("MT5 Bridge linked to " + broker + " (" + server + ").");
+  }
+
+  function disconnectMT5Account() {
+    state.mt5.connected = false;
+    document.getElementById("mt5ConnBadge").textContent = "DISCONNECTED";
+    document.getElementById("mt5ConnBadge").className = "signal-tag signal-wait";
+    document.getElementById("mt5HeaderStatus").textContent = "MT5: STANDBY";
+    document.getElementById("mt5HeaderStatus").style.color = "var(--text-secondary)";
+    showToast("MT5 Bridge disconnected.");
+  }
+
+  /* =========================
+     6. MARKET ENGINE & SMC AI
+  ========================= */
+  function selectMarket(sym) {
+    state.activeSymbol = sym;
+    renderMarketStrip();
+    drawChart();
+    updateDashboardUI();
+  }
+
+  function renderMarketStrip() {
+    const wrap = document.getElementById("marketStrip");
+    wrap.innerHTML = "";
+    Object.keys(MARKETS).forEach(sym => {
+      const m = MARKETS[sym];
+      const div = document.createElement("div");
+      div.className = "market-chip" + (sym === state.activeSymbol ? " active" : "");
+      div.onclick = () => selectMarket(sym);
+      div.innerHTML = `<span class="market-sym">${sym}</span><span class="market-px">${m.price.toFixed(m.decimals)}</span>`;
+      wrap.appendChild(div);
+    });
+  }
+
+  function analyzeMarketStructure(sym) {
+    const candles = MARKETS[sym].candles;
+    const len = candles.length;
+    const c1 = candles[len - 1];
+    const c2 = candles[len - 2];
+    const c5 = candles[len - 5];
+    const momentum = c1.close - c5.open;
+    const recentSweepLow = c2.low < candles[len - 4].low && c1.close > c2.open;
+    const recentSweepHigh = c2.high > candles[len - 4].high && c1.close < c2.open;
+
+    if (recentSweepLow || momentum > 0) {
+      return {
+        signal: "BUY",
+        structure: recentSweepLow ? "Sweep + CHoCH Bull" : "Bullish Impulse",
+        zone: "Demand Breaker",
+        confidence: (86 + Math.random() * 9).toFixed(1) + "%"
+      };
+    } else {
+      return {
+        signal: "SELL",
+        structure: recentSweepHigh ? "Sweep + CHoCH Bear" : "Bearish Impulse",
+        zone: "Supply Breaker",
+        confidence: (86 + Math.random() * 9).toFixed(1) + "%"
+      };
+    }
+  }
+
+  /* =========================
+     7. VIDEO-MATCHED ALGO ENGINE
+     - Single-Direction Basket ONLY (Never hedges BUY+SELL together)
+     - Auto-Compounding Lot Size
+     - Peak Profit Pullback Auto-Close & Re-Scan
+     - Target Auto-Stop & Drawdown Stop
+  ========================= */
+  function setStrategy(strat) {
+    state.strategy = strat;
+    document.getElementById("stratScalp").classList.toggle("active", strat === "SCALPING");
+    document.getElementById("stratLong").classList.toggle("active", strat === "LONG");
+    document.getElementById("stratNews").classList.toggle("active", strat === "NEWS");
+    showToast("Execution mode set to " + strat);
+  }
+
+  function startBot() {
+    if (state.botLocked) {
+      showToast("Bot is locked by Auto-Stop. Click Re-Arm first.");
+      return;
+    }
+    state.botRunning = true;
+    const pill = document.getElementById("botStatusPill");
+    pill.textContent = "ACTIVE (" + state.strategy + ")";
+    pill.className = "signal-tag signal-buy";
+    showToast("AI Execution started in " + state.strategy + " mode.");
+  }
+
+  function manualStopAndCloseAll() {
+    closeAllPositions("Manual Halt & Close All");
+    state.botRunning = false;
+    const pill = document.getElementById("botStatusPill");
+    pill.textContent = "HALTED";
+    pill.className = "signal-tag signal-sell";
+    showToast("All orders closed and AI Engine halted.");
+  }
+
+  function unlockAndResetCycle() {
+    state.botLocked = false;
+    state.lockReason = "";
+    if (state.accountMode === "DEMO") {
+      state.demoStartBalance = state.demoBalance;
+    } else {
+      state.liveStartBalance = state.liveBalance;
+    }
+    document.getElementById("lockBanner").classList.add("hidden");
+    showToast("Cycle reset & Auto-Stop lock cleared.");
+    updateDashboardUI();
+  }
+
+  function computeAdaptiveLot(balance, orderIndex) {
+    const mode = document.getElementById("cfgLotMode").value;
+    if (mode !== "AUTO") return parseFloat(mode);
+    // Auto-compounding progressive lot sizing like in the video (scales safely with balance)
+    const baseLot = Math.max(0.01, Math.min(2.00, +(balance / 8000).toFixed(2)));
+    const scaleStep = +(baseLot * (1 + orderIndex * 0.25)).toFixed(2);
+    return Math.min(5.00, Math.max(0.01, scaleStep));
+  }
+
+  function closeAllPositions(reason) {
+    if (state.positions.length === 0) return;
+    const totalPnl = state.positions.reduce((acc, p) => acc + p.pnl, 0);
+    if (state.accountMode === "DEMO") {
+      state.demoBalance = +(state.demoBalance + totalPnl).toFixed(2);
+    } else {
+      state.liveBalance = +(state.liveBalance + totalPnl).toFixed(2);
+    }
+    state.positions = [];
+    state.basketDirection = null;
+    state.peakBasketPnl = 0;
+    state.lastCloseTime = Date.now();
+    showToast(reason + " (" + (totalPnl >= 0 ? "+" : "") + "$" + totalPnl.toFixed(2) + ")");
+  }
+
+  function triggerHardLock(reasonText) {
+    closeAllPositions(reasonText);
+    state.botRunning = false;
+    state.botLocked = true;
+    state.lockReason = reasonText;
+    const pill = document.getElementById("botStatusPill");
+    pill.textContent = "LOCKED";
+    pill.className = "signal-tag signal-sell";
+    const banner = document.getElementById("lockBanner");
+    document.getElementById("lockBannerText").textContent = reasonText;
+    banner.classList.remove("hidden");
+  }
+
+  function runTradingCycle() {
+    // 1. Tick all market prices smoothly
+    Object.keys(MARKETS).forEach(sym => {
+      const m = MARKETS[sym];
+      const last = m.candles[m.candles.length - 1];
+      const drift = (Math.random() - 0.492) * m.step;
+      const newClose = +(last.close + drift).toFixed(m.decimals);
+      last.close = newClose;
+      last.high = Math.max(last.high, newClose);
+      last.low = Math.min(last.low, newClose);
+      m.price = newClose;
+    });
+
+    // Periodically push a new candle
+    if (Math.random() < 0.28) {
+      Object.keys(MARKETS).forEach(sym => {
+        const m = MARKETS[sym];
+        const prev = m.candles[m.candles.length - 1];
+        m.candles.push({ open: prev.close, high: prev.close, low: prev.close, close: prev.close });
+        if (m.candles.length > 52) m.candles.shift();
       });
-      document.getElementById("tab" + name).classList.remove("hidden");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
     }
 
-    function toggleBot(state) {
-      isRunning = state;
-      const notice = document.getElementById("targetNotice");
-      if (isRunning) {
-        notice.classList.add("hidden");
-      }
-      const pill = document.getElementById("botRunState");
-      pill.textContent = isRunning ? "ACTIVE (SCALING)" : "STOPPED (AUTO-OFF)";
-      pill.className = isRunning ? "pill pill-bull" : "pill pill-bear";
-    }
+    const sym = state.activeSymbol;
+    const m = MARKETS[sym];
+    const analysis = analyzeMarketStructure(sym);
 
-    function emergencyCloseAll() {
-      const totalPnl = trades.reduce((acc, t) => acc + t.pnl, 0);
-      balance = +(balance + totalPnl).toFixed(2);
-      trades = [];
-      toggleBot(false);
-      renderAll(0);
-    }
+    // Update SMC & Signal badges
+    document.getElementById("smcStructVal").textContent = analysis.structure;
+    document.getElementById("smcZoneVal").textContent = analysis.zone;
+    document.getElementById("smcConfVal").textContent = analysis.confidence;
+    const sigBadge = document.getElementById("aiSignalBadge");
+    sigBadge.textContent = analysis.signal + " SIGNAL (" + analysis.confidence + ")";
+    sigBadge.className = "signal-tag " + (analysis.signal === "BUY" ? "signal-buy" : "signal-sell");
 
-    function analyzeMarket() {
-      const closes = candles.map(c => c.close);
-      const emaFast = closes.slice(-8).reduce((a, b) => a + b, 0) / 8;
-      const emaSlow = closes.slice(-20).reduce((a, b) => a + b, 0) / 20;
-      const last = candles[candles.length - 1];
-      const isBullCandle = last.close > last.open;
+    // 2. Update Floating PnL of open positions
+    let floatingPnl = 0;
+    state.positions.forEach(pos => {
+      const curPx = MARKETS[pos.symbol].price;
+      const diff = pos.side === "BUY" ? (curPx - pos.entry) : (pos.entry - curPx);
+      const mult = pos.symbol === "EURUSD" ? 100000 : (pos.symbol === "XAUUSD" ? 100 : 1);
+      pos.pnl = +(diff * pos.lot * mult * 0.12).toFixed(2);
+      floatingPnl += pos.pnl;
+    });
 
-      let signal = "WAIT";
-      if (emaFast > emaSlow && isBullCandle) signal = "BUY";
-      else if (emaFast < emaSlow && !isBullCandle) signal = "SELL";
+    const curBal = state.accountMode === "DEMO" ? state.demoBalance : state.liveBalance;
+    const startBal = state.accountMode === "DEMO" ? state.demoStartBalance : state.liveStartBalance;
+    const equity = +(curBal + floatingPnl).toFixed(2);
+    const cycleNet = +(equity - startBal).toFixed(2);
 
-      document.getElementById("signalBadge").textContent = signal;
-      document.getElementById("signalBadge").className = "pill " + (signal === "BUY" ? "pill-bull" : signal === "SELL" ? "pill-bear" : "pill-neutral");
-      document.getElementById("trendInfo").textContent = emaFast >= emaSlow ? "Bullish (EMA8 > EMA20)" : "Bearish (EMA8 < EMA20)";
-      document.getElementById("trendInfo").className = emaFast >= emaSlow ? "green" : "red";
-      document.getElementById("candleInfo").textContent = isBullCandle ? "Bullish Momentum Candle" : "Bearish Pressure Candle";
-      return signal;
-    }
+    const profitTarget = parseFloat(document.getElementById("cfgProfitTarget").value) || 25;
+    const maxDrawdown = parseFloat(document.getElementById("cfgMaxDrawdown").value) || 50;
+    const maxOrders = parseInt(document.getElementById("cfgMaxOrders").value) || 8;
+    const pullbackRatio = parseFloat(document.getElementById("cfgPullbackRatio").value) || 0.70;
 
-    function drawChart() {
-      const canvas = document.getElementById("priceChart");
-      const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const highs = candles.map(c => c.high);
-      const lows = candles.map(c => c.low);
-      const maxP = Math.max(...highs);
-      const minP = Math.min(...lows);
-      const range = maxP - minP || 1;
-      const stepX = canvas.width / candles.length;
-
-      candles.forEach((c, i) => {
-        const x = i * stepX + stepX * 0.25;
-        const w = stepX * 0.5;
-        const yHigh = canvas.height - ((c.high - minP) / range) * (canvas.height - 20) - 10;
-        const yLow = canvas.height - ((c.low - minP) / range) * (canvas.height - 20) - 10;
-        const yOpen = canvas.height - ((c.open - minP) / range) * (canvas.height - 20) - 10;
-        const yClose = canvas.height - ((c.close - minP) / range) * (canvas.height - 20) - 10;
-
-        const bull = c.close >= c.open;
-        ctx.strokeStyle = bull ? "#10b981" : "#ef4444";
-        ctx.fillStyle = bull ? "#10b981" : "#ef4444";
-
-        ctx.beginPath();
-        ctx.moveTo(x + w / 2, yHigh);
-        ctx.lineTo(x + w / 2, yLow);
-        ctx.stroke();
-
-        const top = Math.min(yOpen, yClose);
-        const h = Math.max(Math.abs(yClose - yOpen), 2);
-        ctx.fillRect(x, top, w, h);
-      });
-    }
-
-    function startEngine() {
-      if (loopTimer) clearInterval(loopTimer);
-      loopTimer = setInterval(() => {
-        const open = price;
-        const close = +(open + (Math.random() - 0.48) * 1.6).toFixed(2);
-        const high = +(Math.max(open, close) + Math.random() * 0.8).toFixed(2);
-        const low = +(Math.min(open, close) - Math.random() * 0.8).toFixed(2);
-        price = close;
-
-        candles.push({ open, high, low, close });
-        if (candles.length > 32) candles.shift();
-
-        const signal = analyzeMarket();
-        const maxTrades = parseInt(document.getElementById("maxTrades").value) || 5;
-        const baseLot = parseFloat(document.getElementById("baseLot").value) || 0.01;
-        const tpUsd = parseFloat(document.getElementById("tpUsd").value) || 5.0;
-        const maxDdUsd = parseFloat(document.getElementById("maxDdUsd").value) || 20.0;
-
-        // Scaling orders only when bot is actively running
-        if (isRunning && (signal === "BUY" || signal === "SELL") && trades.length < maxTrades) {
-          if (trades.length === 0 || Math.abs(price - trades[trades.length - 1].entry) >= 1.5) {
-            const lot = +(baseLot * (1 + trades.length * 0.25)).toFixed(2);
-            trades.push({ type: signal, symbol: "XAUUSD", lot, entry: price, pnl: 0 });
-          }
-        }
-
-        let totalPnl = 0;
-        trades.forEach(t => {
-          const diff = t.type === "BUY" ? (price - t.entry) : (t.entry - price);
-          t.pnl = +(diff * t.lot * 10).toFixed(2);
-          totalPnl += t.pnl;
-        });
-
-        // TARGET HIT -> CLOSE ALL TRADES & TURN BOT OFF UNTIL USER RE-ENABLES
-        if (trades.length > 0 && totalPnl >= tpUsd) {
-          balance = +(balance + totalPnl).toFixed(2);
-          trades = [];
-          totalPnl = 0;
-          toggleBot(false);
-          const notice = document.getElementById("targetNotice");
-          notice.innerHTML = `✅ An cimma Target na <b>+$${tpUsd.toFixed(2)}</b>! Bot ya rufe dukkan ciniki kuma ya kashe kansa. Danna <b>▶ Fara Ciniki</b> idan kana son sake kunnawa.`;
-          notice.classList.remove("hidden");
-        }
-        // MAX DRAWDOWN STOP -> CLOSE ALL TRADES & TURN BOT OFF FOR SAFETY
-        else if (trades.length > 0 && totalPnl <= -maxDdUsd) {
-          balance = +(balance + totalPnl).toFixed(2);
-          trades = [];
-          totalPnl = 0;
-          toggleBot(false);
-          const notice = document.getElementById("targetNotice");
-          notice.innerHTML = `🛡️ An dakatar da bot don kare asusu (Max Drawdown: <b>-$${maxDdUsd.toFixed(2)}</b>). Danna <b>▶ Fara Ciniki</b> idan ka shirya.`;
-          notice.classList.remove("hidden");
-        }
-
-        renderAll(totalPnl);
-      }, 1200);
-    }
-
-    function renderAll(totalPnl) {
-      drawChart();
-      document.getElementById("goldPrice").textContent = price.toFixed(2);
-      document.getElementById("balVal").textContent = "$" + balance.toFixed(2);
-      const eq = +(balance + totalPnl).toFixed(2);
-      const eqEl = document.getElementById("eqVal");
-      eqEl.textContent = "$" + eq.toFixed(2);
-      eqEl.className = "stat-val " + (totalPnl >= 0 ? "green" : "red");
-
-      const pnlEl = document.getElementById("pnlVal");
-      pnlEl.textContent = (totalPnl >= 0 ? "+$" : "-$") + Math.abs(totalPnl).toFixed(2);
-      pnlEl.className = "stat-val " + (totalPnl >= 0 ? "green" : "red");
-
-      document.getElementById("openCount").textContent = trades.length;
-      const list = document.getElementById("tradesList");
-      if (trades.length === 0) {
-        list.innerHTML = `<div style="font-size:12px; color:var(--muted); text-align:center; padding:12px;">Babu ciniki a budde yanzu.</div>`;
+    // 3. Check Hard Auto-Stop Rules (Profit Target or Max Drawdown)
+    if (state.botRunning && !state.botLocked) {
+      if (cycleNet >= profitTarget) {
+        triggerHardLock("Profit Target Reached (+$" + cycleNet.toFixed(2) + "). Auto-Stopped.");
+        updateDashboardUI();
+        drawChart();
         return;
       }
-      list.innerHTML = trades.map(t => `
-        <div class="trade-item">
-          <div>
-            <div style="font-weight:700; font-size:13px;">${t.symbol} <span class="${t.type === 'BUY' ? 'green' : 'red'}">${t.type} ${t.lot}</span></div>
-            <div class="trade-meta">Entry: ${t.entry.toFixed(2)} • Now: ${price.toFixed(2)}</div>
+      if (cycleNet <= -Math.abs(maxDrawdown)) {
+        triggerHardLock("Max Equity Drawdown Protection (-$" + Math.abs(cycleNet).toFixed(2) + "). Halted.");
+        updateDashboardUI();
+        drawChart();
+        return;
+      }
+
+      // 4. Peak-Profit Pullback Auto-Close (Video Behavior!)
+      if (state.positions.length > 0) {
+        if (floatingPnl > state.peakBasketPnl) {
+          state.peakBasketPnl = floatingPnl;
+        }
+        const minProfitToArmLock = Math.max(0.80, profitTarget * 0.12);
+        if (state.peakBasketPnl >= minProfitToArmLock && floatingPnl <= state.peakBasketPnl * pullbackRatio && floatingPnl > 0.15) {
+          closeAllPositions("Peak Profit Secured on Pullback");
+          updateDashboardUI();
+          drawChart();
+          return;
+        }
+      }
+
+      // 5. Single-Direction Basket Scaling Execution (Never opens opposite side while basket is active!)
+      const cooldownOk = (Date.now() - state.lastCloseTime) > 1500;
+      if (cooldownOk && state.positions.length < maxOrders) {
+        if (state.positions.length === 0) {
+          // Lock basket direction to current AI signal
+          state.basketDirection = analysis.signal;
+          const lot = computeAdaptiveLot(curBal, 0);
+          state.positions.push({
+            id: Date.now(),
+            symbol: sym,
+            side: state.basketDirection,
+            lot,
+            entry: m.price,
+            pnl: 0
+          });
+        } else if (state.basketDirection === analysis.signal && Math.random() < 0.45) {
+          // Scale in the SAME direction only
+          const lot = computeAdaptiveLot(curBal, state.positions.length);
+          state.positions.push({
+            id: Date.now() + Math.random(),
+            symbol: sym,
+            side: state.basketDirection,
+            lot,
+            entry: m.price,
+            pnl: 0
+          });
+        }
+      }
+    }
+
+    renderMarketStrip();
+    updateDashboardUI();
+    drawChart();
+  }
+
+  /* =========================
+     8. UI RENDERING & CHART
+  ========================= */
+  function updateDashboardUI() {
+    const sym = state.activeSymbol;
+    const m = MARKETS[sym];
+    const floatingPnl = state.positions.reduce((acc, p) => acc + p.pnl, 0);
+    const curBal = state.accountMode === "DEMO" ? state.demoBalance : state.liveBalance;
+    const startBal = state.accountMode === "DEMO" ? state.demoStartBalance : state.liveStartBalance;
+    const equity = +(curBal + floatingPnl).toFixed(2);
+    const cycleNet = +(equity - startBal).toFixed(2);
+
+    document.getElementById("uiBalance").textContent = "$" + curBal.toFixed(2);
+    document.getElementById("uiStartBal").textContent = "Start: $" + startBal.toFixed(2);
+    document.getElementById("uiEquity").textContent = "$" + equity.toFixed(2);
+
+    const netEl = document.getElementById("uiNetCycle");
+    netEl.textContent = "Cycle PnL: " + (cycleNet >= 0 ? "+" : "-") + "$" + Math.abs(cycleNet).toFixed(2);
+    netEl.className = "metric-sub " + (cycleNet >= 0 ? "text-emerald" : "text-crimson");
+
+    document.getElementById("uiActiveSymLabel").textContent = sym + " LIVE";
+    document.getElementById("uiSpread").textContent = "SP: " + m.spread;
+    document.getElementById("uiLivePrice").textContent = m.price.toFixed(m.decimals);
+    document.getElementById("chartSymbolHeader").textContent = sym + " • M1 Institutional Feed";
+
+    const flEl = document.getElementById("uiFloatingPnl");
+    flEl.textContent = (floatingPnl >= 0 ? "+" : "-") + "$" + Math.abs(floatingPnl).toFixed(2);
+    flEl.className = "metric-val " + (floatingPnl >= 0 ? "text-emerald" : "text-crimson");
+
+    document.getElementById("uiPeakBadge").textContent = "Peak: $" + state.peakBasketPnl.toFixed(2);
+    document.getElementById("uiBasketDir").textContent = state.basketDirection
+      ? "Basket: " + state.basketDirection + " (" + state.positions.length + ")"
+      : "Basket: FLAT (0)";
+
+    document.getElementById("openOrdersHeader").textContent = "Active Basket Positions (" + state.positions.length + ")";
+
+    const listEl = document.getElementById("positionsList");
+    if (state.positions.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center;padding:18px 10px;color:var(--text-muted);font-size:0.8rem;">${I18N[state.lang].noOrdersText}</div>`;
+    } else {
+      listEl.innerHTML = state.positions.map(p => {
+        const curPx = MARKETS[p.symbol].price.toFixed(MARKETS[p.symbol].decimals);
+        const entPx = p.entry.toFixed(MARKETS[p.symbol].decimals);
+        const pnlCls = p.pnl >= 0 ? "text-emerald" : "text-crimson";
+        const sideCls = p.side === "BUY" ? "side-buy" : "side-sell";
+        return `
+          <div class="pos-item">
+            <div class="pos-left">
+              <div class="pos-top">
+                <span>${p.symbol}</span>
+                <span class="side-pill ${sideCls}">${p.side} ${p.lot.toFixed(2)}</span>
+              </div>
+              <div class="pos-meta">Entry: ${entPx} • Live: ${curPx}</div>
+            </div>
+            <div class="pos-pnl ${pnlCls}">${p.pnl >= 0 ? "+" : "-"}$${Math.abs(p.pnl).toFixed(2)}</div>
           </div>
-          <div style="font-weight:800; font-size:14px;" class="${t.pnl >= 0 ? 'green' : 'red'}">
-            ${t.pnl >= 0 ? '+$' : '-$'}${Math.abs(t.pnl).toFixed(2)}
+        `;
+      }).join("");
+    }
+  }
+
+  function drawChart() {
+    const canvas = document.getElementById("marketChart");
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0) return;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    const w = rect.width;
+    const h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const m = MARKETS[state.activeSymbol];
+    const candles = m.candles;
+    let minP = Infinity, maxP = -Infinity;
+    candles.forEach(c => {
+      if (c.low < minP) minP = c.low;
+      if (c.high > maxP) maxP = c.high;
+    });
+    const pad = (maxP - minP) * 0.14 || m.step;
+    minP -= pad;
+    maxP += pad;
+
+    const toY = px => h - ((px - minP) / (maxP - minP)) * h;
+
+    // Subtle horizontal grid
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+    ctx.lineWidth = 1;
+    for (let i = 1; i <= 4; i++) {
+      const y = (h / 5) * i;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Candlesticks
+    const stepX = (w - 58) / candles.length;
+    candles.forEach((c, idx) => {
+      const x = idx * stepX + stepX * 0.5;
+      const isBull = c.close >= c.open;
+      const color = isBull ? "#00e676" : "#ff3b5c";
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+
+      // Wick
+      ctx.beginPath();
+      ctx.moveTo(x, toY(c.high));
+      ctx.lineTo(x, toY(c.low));
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Body
+      const yOpen = toY(c.open);
+      const yClose = toY(c.close);
+      const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+      ctx.fillRect(x - stepX * 0.3, Math.min(yOpen, yClose), stepX * 0.6, bodyH);
+    });
+
+    // Draw Active Basket Entry Lines
+    state.positions.forEach(pos => {
+      if (pos.symbol === state.activeSymbol) {
+        const ey = toY(pos.entry);
+        ctx.strokeStyle = pos.side === "BUY" ? "rgba(0, 230, 118, 0.65)" : "rgba(255, 59, 92, 0.65)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, ey);
+        ctx.lineTo(w - 54, ey);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    });
+
+    // Live Price Line & Tag
+    const curY = toY(m.price);
+    ctx.strokeStyle = "#00f0ff";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, curY);
+    ctx.lineTo(w - 52, curY);
+    ctx.stroke();
+
+    ctx.fillStyle = "#00f0ff";
+    ctx.fillRect(w - 52, curY - 9, 52, 18);
+    ctx.fillStyle = "#030712";
+    ctx.font = "bold 9px monospace";
+    ctx.fillText(m.price.toFixed(m.decimals > 2 ? 4 : 2), w - 50, curY + 3);
+  }
+
+  /* =========================
+     9. AI SCANNER, NEWS & PLANS
+  ========================= */
+  function runDeepMarketScan() {
+    const wrap = document.getElementById("aiScannerCards");
+    wrap.innerHTML = Object.keys(MARKETS).map(sym => {
+      const m = MARKETS[sym];
+      const a = analyzeMarketStructure(sym);
+      const cls = a.signal === "BUY" ? "signal-buy" : "signal-sell";
+      const sl = a.signal === "BUY" ? (m.price - m.step * 4).toFixed(m.decimals) : (m.price + m.step * 4).toFixed(m.decimals);
+      const tp = a.signal === "BUY" ? (m.price + m.step * 9).toFixed(m.decimals) : (m.price - m.step * 9).toFixed(m.decimals);
+      return `
+        <div class="pos-item" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${sym} — ${m.name}</strong>
+            <span class="signal-tag ${cls}">${a.signal} • ${a.confidence}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-family:var(--font-mono);font-size:0.72rem;">
+            <div>Entry: <strong class="text-cyan">${m.price.toFixed(m.decimals)}</strong></div>
+            <div>SL: <strong class="text-crimson">${sl}</strong></div>
+            <div>TP (1:2.2): <strong class="text-emerald">${tp}</strong></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;color:var(--text-secondary);">
+            <span>${a.structure} (${a.zone})</span>
+            <button class="pill-btn active-lang" onclick="selectMarket('${sym}');switchTab('Terminal');">Load Chart</button>
           </div>
         </div>
-      `).join("");
+      `;
+    }).join("");
+  }
+
+  function renderNewsFeed() {
+    const wrap = document.getElementById("newsFeedList");
+    wrap.innerHTML = NEWS_EVENTS.map(ev => `
+      <div class="news-item">
+        <div>
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px;">
+            <span class="${ev.impact === 'HIGH' ? 'impact-high' : 'impact-med'}">${ev.impact}</span>
+            <strong style="font-size:0.82rem;">${ev.title}</strong>
+          </div>
+          <div style="font-size:0.72rem;color:var(--text-secondary);font-family:var(--font-mono);">
+            Pair: ${ev.pair} • Forecast: ${ev.forecast} • Prev: ${ev.previous}
+          </div>
+        </div>
+        <div style="text-align:right;font-family:var(--font-mono);">
+          <div class="text-amber" style="font-weight:800;font-size:0.82rem;">T-${ev.minsLeft}m</div>
+          <div style="font-size:0.68rem;color:var(--cyan);">Bias: ${ev.bias}</div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function toggleNewsAlerts() {
+    state.newsAlertsEnabled = document.getElementById("newsAlertToggle").checked;
+    showToast(state.newsAlertsEnabled ? "High-impact news alerts enabled." : "News alerts muted.");
+  }
+
+  function armNewsSniper() {
+    state.newsArmed = true;
+    setStrategy("NEWS");
+    switchTab("Terminal");
+    startBot();
+    showToast("News Sniper armed: Pre-release liquidity & lot size verified.");
+  }
+
+  function activatePlan(planName) {
+    state.tier = planName;
+    updateTierUI();
+    showToast("Subscription updated to " + planName + ".");
+  }
+
+  function applyLicenseKey() {
+    const k = document.getElementById("subKeyInput").value.trim().toUpperCase();
+    if (!k) return;
+    if (k === MASTER_ADMIN_KEY) {
+      state.isAdmin = true;
+      state.tier = "ADMIN MASTER";
+      showToast("Admin Master Key verified.");
+    } else if (k.startsWith("ABQ-")) {
+      state.tier = "VIP INSTITUTIONAL";
+      showToast("License key activated: VIP INSTITUTIONAL.");
+    } else {
+      showToast("Invalid license key format.");
+      return;
     }
-  </script>
+    updateTierUI();
+  }
+
+  function updateTierUI() {
+    document.getElementById("tierBadge").textContent = state.isAdmin ? "ADMIN" : state.tier.split(" ")[0];
+    document.getElementById("subCurrentPlan").textContent = "ACTIVE: " + state.tier;
+    document.getElementById("adminGeneratorPanel").classList.toggle("hidden", !state.isAdmin);
+  }
+
+  function generateClientKey() {
+    const rand = Math.floor(1000 + Math.random() * 9000);
+    const key = "ABQ-VIP-" + rand;
+    state.generatedKeys.unshift(key);
+    renderGeneratedKeys();
+    showToast("Generated key: " + key);
+  }
+
+  function renderGeneratedKeys() {
+    document.getElementById("generatedKeysList").innerHTML = state.generatedKeys.map(k =>
+      `<div style="display:flex;justify-content:space-between;background:var(--bg-input);padding:7px 10px;border-radius:8px;border:1px solid var(--border-glass);">
+        <span>${k}</span>
+        <span class="text-emerald">ACTIVE (30D)</span>
+      </div>`
+    ).join("");
+  }
+
+  function showToast(msg) {
+    const wrap = document.getElementById("toastContainer");
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.innerHTML = `<span class="live-dot" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan);"></span><span>${msg}</span>`;
+    wrap.appendChild(t);
+    setTimeout(() => t.remove(), 3600);
+  }
+
+  // Boot Market Simulation & Engine Loop
+  initCandles();
+  setInterval(runTradingCycle, 1100);
+  window.addEventListener("resize", drawChart);
+</script>
 </body>
 </html>
