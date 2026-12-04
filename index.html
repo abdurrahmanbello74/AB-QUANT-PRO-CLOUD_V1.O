@@ -211,7 +211,7 @@
     .btn-crimson { background: linear-gradient(135deg, #ff3b5c, #be123c); color: #ffffff; }
     .btn-outline { background: var(--bg-input); border: 1px solid var(--border-glass); color: var(--text-primary); }
 
-    /* TOP BAR (MT5 STYLE + 3-LINE/DOT MENU) */
+    /* TOP BAR */
     .topbar {
       position: sticky;
       top: 0;
@@ -266,7 +266,7 @@
     .pill-btn.active-demo { background: var(--amber-dim); color: var(--amber); }
     .pill-btn.active-live { background: var(--emerald-dim); color: var(--emerald); }
 
-    /* SLIDE-OVER MENU DRAWER */
+    /* DRAWER */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -321,14 +321,13 @@
       color: var(--cyan);
     }
 
-    /* MAIN VIEWPORT */
     .main-wrap {
       max-width: 960px;
       margin: 0 auto;
       padding: 12px 12px 84px;
     }
 
-    /* QUOTES LIST (MT5 STYLE) */
+    /* QUOTES */
     .quote-row {
       display: flex;
       align-items: center;
@@ -336,25 +335,13 @@
       padding: 13px 14px;
       margin-bottom: 8px;
       cursor: pointer;
-      transition: border-color 0.15s;
     }
 
-    .quote-row.selected {
-      border-color: var(--cyan);
-    }
+    .quote-row.selected { border-color: var(--cyan); }
+    .quote-prices { display: flex; gap: 14px; text-align: right; }
+    .px-big { font-size: 1.02rem; font-weight: 800; }
 
-    .quote-prices {
-      display: flex;
-      gap: 14px;
-      text-align: right;
-    }
-
-    .px-big {
-      font-size: 1.02rem;
-      font-weight: 800;
-    }
-
-    /* FULL-SCREEN MT5 CHART VIEW */
+    /* CHART */
     .chart-toolbar {
       display: flex;
       align-items: center;
@@ -416,12 +403,8 @@
       border-radius: 7px;
     }
 
-    /* MT5 TRADE LEDGER & AI BOT */
-    .mt5-summary {
-      padding: 13px 14px;
-      margin-bottom: 12px;
-    }
-
+    /* TRADE LEDGER & AI BOT */
+    .mt5-summary { padding: 13px 14px; margin-bottom: 12px; }
     .mt5-row {
       display: flex;
       justify-content: space-between;
@@ -429,7 +412,6 @@
       padding: 4px 0;
       border-bottom: 1px dashed var(--border-glass);
     }
-
     .mt5-row:last-child { border-bottom: none; }
 
     .mode-grid {
@@ -495,7 +477,6 @@
       justify-content: space-between;
     }
 
-    /* BOTTOM NAV (4 CLEAN MT5 TABS) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -526,7 +507,6 @@
     .nav-btn.active { color: var(--cyan); }
     .nav-btn svg { width: 20px; height: 20px; }
 
-    /* TOAST */
     .toast-box {
       position: fixed;
       top: 62px;
@@ -578,20 +558,18 @@
 
     <div id="authErrorBox" class="auth-error hidden"></div>
 
-    <!-- Sign In Form -->
     <form id="formLogin" onsubmit="submitLogin(event)">
       <div class="form-group">
-        <label class="form-label" data-i18n="emailLabel">Registered Email</label>
+        <label class="form-label" data-i18n="emailLabel">Email Address</label>
         <input type="email" class="form-input" id="inEmail" placeholder="name@example.com" required />
       </div>
       <div class="form-group">
-        <label class="form-label" data-i18n="passLabel">Account Password</label>
+        <label class="form-label" data-i18n="passLabel">Password</label>
         <input type="password" class="form-input" id="inPass" placeholder="Enter your exact password" required />
       </div>
       <button type="submit" class="btn btn-cyan" data-i18n="loginBtn">Verify & Open Terminal</button>
     </form>
 
-    <!-- Create Account Form -->
     <form id="formRegister" class="hidden" onsubmit="submitRegister(event)">
       <div class="form-group">
         <label class="form-label" data-i18n="fullNameLabel">Full Name</label>
@@ -616,7 +594,6 @@
 
 <!-- 2. MAIN WORKSPACE -->
 <div id="workspace" class="hidden">
-  <!-- Top Bar with Menu Trigger & Demo/Live Switch -->
   <header class="topbar">
     <div class="topbar-left">
       <button class="menu-trigger" onclick="openDrawer()" aria-label="Menu">
@@ -640,7 +617,6 @@
     </div>
   </header>
 
-  <!-- Slide-Over Navigation Drawer (Settings, MT5 Bridge, Signals, News, Plans) -->
   <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="closeDrawer()"></div>
   <aside id="drawerPanel" class="drawer-panel hidden">
     <div>
@@ -683,14 +659,13 @@
     <button class="btn btn-crimson" onclick="signOutAccount()" data-i18n="logoutBtn">Sign Out</button>
   </aside>
 
-  <!-- MAIN CONTENT AREA -->
   <main class="main-wrap">
 
-    <!-- PAGE 1: QUOTES (CLEAN MT5 MARKET WATCH) -->
+    <!-- PAGE 1: QUOTES -->
     <section id="pageQuotes" class="page-sec">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <span style="font-size:0.76rem;color:var(--text-secondary);font-weight:700;" data-i18n="tapSymbolHint">Tap any pair to open Full-Screen Chart or Trade</span>
-        <span class="mono" style="font-size:0.72rem;color:var(--emerald);">LIVE FEED</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+        <span style="font-size:0.74rem;color:var(--text-secondary);font-weight:700;" data-i18n="tapSymbolHint">Tap any pair to open Full-Screen Chart</span>
+        <button class="pill-btn active-live mono" id="feedModeBadge" onclick="syncTwelveDataNow()">TWELVEDATA SYNC</button>
       </div>
       <div id="quotesContainer"></div>
     </section>
@@ -715,12 +690,11 @@
         <div class="chart-hud">
           <span class="hud-chip mono" id="hudSym">XAUUSD • M1</span>
           <span class="hud-chip mono" id="hudSignal">AI: SCANNING</span>
-          <span class="hud-chip mono" id="hudTPSL">SL: -- | TP: --</span>
+          <span class="hud-chip mono" id="hudFeed">FEED: SYNCING</span>
         </div>
         <canvas id="mt5Chart"></canvas>
       </div>
 
-      <!-- Quick Execution & TP/SL Bar under Chart -->
       <div class="glass-card" style="padding:12px;margin-top:10px;">
         <div class="param-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:9px;">
           <div class="param-cell">
@@ -744,9 +718,8 @@
       </div>
     </section>
 
-    <!-- PAGE 3: TRADE TERMINAL (MT5 BALANCE TOP + AI BOT + OPEN ORDERS BOTTOM) -->
+    <!-- PAGE 3: TRADE TERMINAL -->
     <section id="pageTrade" class="page-sec hidden">
-      <!-- MT5 Style Top Ledger -->
       <div class="glass-card mt5-summary">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong style="font-size:0.88rem;" id="tradeAcctHeader">MT5 Account Summary</strong>
@@ -770,7 +743,6 @@
         </div>
       </div>
 
-      <!-- AI Bot Controller -->
       <div class="glass-card" style="padding:13px;margin-bottom:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <strong style="font-size:0.88rem;" data-i18n="engineTitle">AI Algorithmic Execution</strong>
@@ -822,12 +794,11 @@
         </div>
       </div>
 
-      <!-- Open Positions List (Bottom like MT5) -->
       <div style="font-size:0.76rem;font-weight:800;color:var(--text-secondary);margin-bottom:7px;" id="positionsCountTitle">POSITIONS (0)</div>
       <div id="openPositionsWrap"></div>
     </section>
 
-    <!-- PAGE 4: HISTORY (PERSISTENT CLOSED ORDERS) -->
+    <!-- PAGE 4: HISTORY -->
     <section id="pageHistory" class="page-sec hidden">
       <div class="glass-card" style="padding:13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
         <div>
@@ -839,7 +810,7 @@
       <div id="historyListWrap"></div>
     </section>
 
-    <!-- PAGE 5: ECONOMIC NEWS & AI SIGNALS (FROM TOP MENU) -->
+    <!-- PAGE 5: ECONOMIC NEWS -->
     <section id="pageNews" class="page-sec hidden">
       <div class="glass-card" style="padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -850,7 +821,7 @@
       </div>
     </section>
 
-    <!-- PAGE 6: MT5 / EXNESS BROKER BRIDGE (FROM TOP MENU) -->
+    <!-- PAGE 6: MT5 / EXNESS BRIDGE -->
     <section id="pageBridge" class="page-sec hidden">
       <div class="glass-card" style="padding:15px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -879,7 +850,7 @@
           <input type="password" class="form-input" id="brPass" placeholder="••••••••" />
         </div>
         <div class="form-group">
-          <label class="form-label">MetaApi / Cloud Bridge Token (For Live Broker Execution)</label>
+          <label class="form-label">MetaApi / Cloud Bridge Token</label>
           <input type="text" class="form-input" id="brToken" placeholder="Optional REST Bridge Token" />
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -889,10 +860,19 @@
       </div>
     </section>
 
-    <!-- PAGE 7: APP SETTINGS (DARK/MORNING THEME, LANGUAGE, SANDBOX, SECURITY) -->
+    <!-- PAGE 7: APP SETTINGS (INCLUDES TWELVEDATA API KEY) -->
     <section id="pageSettings" class="page-sec hidden">
       <div class="glass-card" style="padding:15px;display:flex;flex-direction:column;gap:14px;">
         <strong style="font-size:0.95rem;" data-i18n="navSettings">App Settings</strong>
+
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" data-i18n="twelveApiLbl">TwelveData Market API Key</label>
+          <div style="display:flex;gap:8px;">
+            <input type="text" class="form-input mono" id="setTwelveApiKey" value="pk_test_0ba0b8b67cc4950baffb4ecae70675d8f" />
+            <button class="btn btn-cyan" style="width:auto;padding:0 14px;" onclick="saveTwelveApiKey()">Sync</button>
+          </div>
+          <div class="mono" style="font-size:0.68rem;color:var(--text-secondary);margin-top:4px;" id="twelveApiStatus">Status: Ready to sync</div>
+        </div>
 
         <div class="form-group" style="margin:0;">
           <label class="form-label" data-i18n="themeLabel">Appearance Theme (Dark / Morning)</label>
@@ -935,7 +915,6 @@
 
   </main>
 
-  <!-- BOTTOM 4-TAB BAR (MT5 LAYOUT) -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="bnavQuotes" onclick="goPage('Quotes')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
@@ -971,9 +950,6 @@
 </div>
 
 <script>
-  /* =========================
-     1. TRANSLATIONS (EN / HA)
-  ========================= */
   const LANG = {
     en: {
       authSub: "MT5 Algorithmic Trading Terminal",
@@ -993,7 +969,7 @@
       navBridge: "MT5 / Exness Connection",
       navSettings: "App Settings",
       logoutBtn: "Sign Out",
-      tapSymbolHint: "Tap any symbol to open Full-Screen Chart",
+      tapSymbolHint: "Tap any pair to open Full-Screen Chart",
       balanceLabel: "Balance:",
       equityLabel: "Equity:",
       engineTitle: "AI Algorithmic Execution",
@@ -1010,6 +986,7 @@
       mt5BridgeTitle: "MT5 / Exness Broker Connection",
       connectMt5Btn: "Connect MT5",
       disconnectMt5Btn: "Disconnect",
+      twelveApiLbl: "TwelveData Market API Key",
       themeLabel: "Appearance Theme (Dark / Morning)",
       langLabel: "App Language (English / Hausa)",
       pullbackPctLbl: "Peak Profit Pullback Lock (%)",
@@ -1054,6 +1031,7 @@
       mt5BridgeTitle: "Hada Asusun MT5 / Exness",
       connectMt5Btn: "Hada MT5",
       disconnectMt5Btn: "Cire Hadi",
+      twelveApiLbl: "Makullin API na TwelveData",
       themeLabel: "Yanayin Haske (Dark / Morning)",
       langLabel: "Harshen Manhaja (English / Hausa)",
       pullbackPctLbl: "Kame Riba Idan Ta Ja Baya (%)",
@@ -1065,9 +1043,6 @@
     }
   };
 
-  /* =========================
-     2. CRYPTOGRAPHIC HASHING & PERSISTENT VAULT
-  ========================= */
   const VAULT_USERS_KEY = "abquant_users_v2";
   const VAULT_SESSION_KEY = "abquant_active_session_v2";
 
@@ -1078,11 +1053,8 @@
   }
 
   function loadAllUsers() {
-    try {
-      return JSON.parse(localStorage.getItem(VAULT_USERS_KEY)) || {};
-    } catch {
-      return {};
-    }
+    try { return JSON.parse(localStorage.getItem(VAULT_USERS_KEY)) || {}; }
+    catch { return {}; }
   }
 
   function saveAllUsers(users) {
@@ -1109,6 +1081,8 @@
     lastCloseTs: 0,
     theme: "dark",
     lang: "en",
+    twelveApiKey: "pk_test_0ba0b8b67cc4950baffb4ecae70675d8f",
+    twelveConnected: false,
     mt5: { connected: false, broker: "Exness", server: "Exness-MT5Real14", login: "" }
   };
 
@@ -1125,6 +1099,7 @@
       history: app.history,
       theme: app.theme,
       lang: app.lang,
+      twelveApiKey: app.twelveApiKey,
       mt5: app.mt5,
       pullback: document.getElementById("setPullbackPct").value
     };
@@ -1152,16 +1127,9 @@
     const p1 = document.getElementById("regPassword").value;
     const p2 = document.getElementById("regPassword2").value;
 
-    if (p1 !== p2) {
-      showAuthError("Passwords do not match. Please verify.");
-      return;
-    }
-
+    if (p1 !== p2) { showAuthError("Passwords do not match."); return; }
     const users = loadAllUsers();
-    if (users[email]) {
-      showAuthError("An account with this email already exists. Please Sign In.");
-      return;
-    }
+    if (users[email]) { showAuthError("Account already exists. Please Sign In."); return; }
 
     const passHash = await hashPassword(p1);
     users[email] = {
@@ -1177,13 +1145,14 @@
         history: [],
         theme: "dark",
         lang: "en",
+        twelveApiKey: "pk_test_0ba0b8b67cc4950baffb4ecae70675d8f",
         mt5: { connected: false, broker: "Exness", server: "Exness-MT5Real14", login: "" }
       }
     };
     saveAllUsers(users);
     localStorage.setItem(VAULT_SESSION_KEY, email);
     hydrateUserSession(users[email]);
-    toast("Account created and encrypted securely.");
+    toast("Account created and saved.");
   }
 
   async function submitLogin(e) {
@@ -1192,21 +1161,12 @@
     const pass = document.getElementById("inPass").value;
     const users = loadAllUsers();
     const record = users[email];
-
-    if (!record) {
-      showAuthError("Account not found. Please Create Account first.");
-      return;
-    }
-
+    if (!record) { showAuthError("Account not found. Create Account first."); return; }
     const attemptHash = await hashPassword(pass);
-    if (attemptHash !== record.passHash) {
-      showAuthError("Invalid password. Access denied.");
-      return;
-    }
-
+    if (attemptHash !== record.passHash) { showAuthError("Invalid password."); return; }
     localStorage.setItem(VAULT_SESSION_KEY, email);
     hydrateUserSession(record);
-    toast("Welcome back, " + record.name + ".");
+    toast("Signed in: " + record.name);
   }
 
   function hydrateUserSession(record) {
@@ -1220,12 +1180,13 @@
     app.history = d.history || [];
     app.theme = d.theme || "dark";
     app.lang = d.lang || "en";
+    app.twelveApiKey = d.twelveApiKey || "pk_test_0ba0b8b67cc4950baffb4ecae70675d8f";
     app.mt5 = d.mt5 || { connected: false, broker: "Exness", server: "Exness-MT5Real14", login: "" };
 
     document.getElementById("drawerUserName").textContent = record.name;
     document.getElementById("drawerUserEmail").textContent = record.email;
+    document.getElementById("setTwelveApiKey").value = app.twelveApiKey;
     if (d.pullback) document.getElementById("setPullbackPct").value = d.pullback;
-
     if (app.mt5.login) {
       document.getElementById("brBroker").value = app.mt5.broker;
       document.getElementById("brServer").value = app.mt5.server;
@@ -1241,6 +1202,7 @@
     document.getElementById("workspace").classList.remove("hidden");
     goPage("Quotes");
     renderHistory();
+    syncTwelveDataNow();
   }
 
   function signOutAccount() {
@@ -1251,20 +1213,78 @@
     document.getElementById("workspace").classList.add("hidden");
     document.getElementById("authScreen").classList.remove("hidden");
     document.getElementById("inPass").value = "";
-    toast("Signed out securely. Account data saved.");
   }
 
   /* =========================
-     3. MARKETS & CANDLE ENGINE
+     TWELVEDATA LIVE FEED SYNC
   ========================= */
   const SYMBOLS = {
-    XAUUSD: { desc: "Gold vs US Dollar", price: 3549.40, step: 0.42, spread: 14, dec: 2, candles: [] },
-    EURUSD: { desc: "Euro vs US Dollar", price: 1.08540, step: 0.00016, spread: 8, dec: 5, candles: [] },
-    GBPUSD: { desc: "British Pound vs USD", price: 1.27410, step: 0.00020, spread: 10, dec: 5, candles: [] },
-    BTCUSD: { desc: "Bitcoin vs US Dollar", price: 96650.00, step: 42.0, spread: 24, dec: 2, candles: [] },
-    US30:   { desc: "Wall Street 30 Index", price: 44120.00, step: 15.0, spread: 18, dec: 2, candles: [] },
-    NAS100: { desc: "US Tech 100 Index", price: 21340.00, step: 11.0, spread: 16, dec: 2, candles: [] }
+    XAUUSD: { tdSym: "XAU/USD", desc: "Gold vs US Dollar", price: 3549.40, step: 0.42, spread: 14, dec: 2, candles: [] },
+    EURUSD: { tdSym: "EUR/USD", desc: "Euro vs US Dollar", price: 1.08540, step: 0.00016, spread: 8, dec: 5, candles: [] },
+    GBPUSD: { tdSym: "GBP/USD", desc: "British Pound vs USD", price: 1.27410, step: 0.00020, spread: 10, dec: 5, candles: [] },
+    BTCUSD: { tdSym: "BTC/USD", desc: "Bitcoin vs US Dollar", price: 96650.00, step: 42.0, spread: 24, dec: 2, candles: [] },
+    US30:   { tdSym: "DJI",     desc: "Wall Street 30 Index", price: 44120.00, step: 15.0, spread: 18, dec: 2, candles: [] }
   };
+
+  function saveTwelveApiKey() {
+    app.twelveApiKey = document.getElementById("setTwelveApiKey").value.trim();
+    saveUserVault();
+    syncTwelveDataNow();
+  }
+
+  async function syncTwelveDataNow() {
+    const key = app.twelveApiKey;
+    const badge = document.getElementById("feedModeBadge");
+    const stEl = document.getElementById("twelveApiStatus");
+    if (!key) {
+      app.twelveConnected = false;
+      badge.textContent = "SIM ENGINE";
+      stEl.textContent = "Status: Using local market tick engine";
+      return;
+    }
+    try {
+      const pairs = Object.values(SYMBOLS).map(s => s.tdSym).join(",");
+      const url = `https://api.twelvedata.com/price?symbol=${encodeURIComponent(pairs)}&apikey=${encodeURIComponent(key)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+
+      let updated = 0;
+      Object.keys(SYMBOLS).forEach(sym => {
+        const s = SYMBOLS[sym];
+        const entry = data[s.tdSym] || (Object.keys(SYMBOLS).length === 1 ? data : null);
+        const rawPx = entry && entry.price ? parseFloat(entry.price) : NaN;
+        if (!isNaN(rawPx) && rawPx > 0) {
+          s.price = +rawPx.toFixed(s.dec);
+          const last = s.candles[s.candles.length - 1];
+          if (last) {
+            last.c = s.price;
+            last.h = Math.max(last.h, s.price);
+            last.l = Math.min(last.l, s.price);
+          }
+          updated++;
+        }
+      });
+
+      if (updated > 0) {
+        app.twelveConnected = true;
+        badge.textContent = `TWELVEDATA (${updated} LIVE)`;
+        badge.className = "pill-btn active-live mono";
+        stEl.textContent = `Status: Synced ${updated} pairs via TwelveData`;
+        toast(`Synced ${updated} live market prices from TwelveData.`);
+      } else {
+        app.twelveConnected = false;
+        badge.textContent = "TEST / ENGINE";
+        badge.className = "pill-btn active-demo mono";
+        stEl.textContent = "Status: Test key active; running continuous tick engine";
+      }
+      updateAllUI();
+      drawMT5Chart();
+    } catch {
+      app.twelveConnected = false;
+      badge.textContent = "ENGINE ACTIVE";
+      stEl.textContent = "Status: Network/CORS fallback to local market engine";
+    }
+  }
 
   function seedCandles() {
     Object.keys(SYMBOLS).forEach(sym => {
@@ -1283,9 +1303,6 @@
     });
   }
 
-  /* =========================
-     4. NAVIGATION & DRAWER
-  ========================= */
   function openDrawer() {
     document.getElementById("drawerBackdrop").classList.remove("hidden");
     document.getElementById("drawerPanel").classList.remove("hidden");
@@ -1351,9 +1368,6 @@
     toast("Demo balance reset to $" + amt.toFixed(2));
   }
 
-  /* =========================
-     5. MT5 BROKER BRIDGE
-  ========================= */
   function updateBrokerServer() {
     const b = document.getElementById("brBroker").value;
     const map = { Exness: "Exness-MT5Real14", JustMarkets: "JustMarkets-Live", ICMarkets: "ICMarketsSC-MT5", Deriv: "Deriv-Server" };
@@ -1388,9 +1402,6 @@
     document.getElementById("bridgeStatusText").className = "mono " + (app.mt5.connected ? "text-emerald" : "text-amber");
   }
 
-  /* =========================
-     6. CHART CONTROLS & MANUAL ORDER
-  ========================= */
   function setTimeframe(tf, btn) {
     app.timeframe = tf;
     document.querySelectorAll("#tfButtons .tf-btn").forEach(b => b.classList.remove("active"));
@@ -1421,25 +1432,12 @@
     const sl = side === "BUY" ? +(s.price - slPips * pipUnit).toFixed(s.dec) : +(s.price + slPips * pipUnit).toFixed(s.dec);
     const tp = side === "BUY" ? +(s.price + tpPips * pipUnit).toFixed(s.dec) : +(s.price - tpPips * pipUnit).toFixed(s.dec);
 
-    app.positions.push({
-      id: Date.now() + Math.random(),
-      symbol: sym,
-      side,
-      lot,
-      entry: s.price,
-      sl,
-      tp,
-      pnl: 0,
-      time: new Date().toLocaleTimeString()
-    });
+    app.positions.push({ id: Date.now() + Math.random(), symbol: sym, side, lot, entry: s.price, sl, tp, pnl: 0, time: new Date().toLocaleTimeString() });
     toast(`${side} ${lot} ${sym} @ ${s.price.toFixed(s.dec)}`);
     updateAllUI();
     drawMT5Chart();
   }
 
-  /* =========================
-     7. ALGO ENGINE (1-DIRECTION BASKET + PEAK PULLBACK)
-  ========================= */
   function selectBotMode(mode) {
     app.botMode = mode;
     document.getElementById("mScalp").classList.toggle("active", mode === "SCALPING");
@@ -1485,12 +1483,8 @@
       });
     });
     if (app.history.length > 100) app.history.length = 100;
-
-    if (app.accountMode === "DEMO") {
-      app.demoBalance = +(app.demoBalance + total).toFixed(2);
-    } else {
-      app.liveBalance = +(app.liveBalance + total).toFixed(2);
-    }
+    if (app.accountMode === "DEMO") app.demoBalance = +(app.demoBalance + total).toFixed(2);
+    else app.liveBalance = +(app.liveBalance + total).toFixed(2);
 
     app.positions = [];
     app.basketSide = null;
@@ -1521,16 +1515,14 @@
       });
     }
 
-    // Update Floating PnL & Check TP/SL
     let floatPnl = 0;
-    for (let i = app.positions.length - 1; i >= 0; i--) {
-      const p = app.positions[i];
+    app.positions.forEach(p => {
       const cur = SYMBOLS[p.symbol].price;
       const diff = p.side === "BUY" ? (cur - p.entry) : (p.entry - cur);
       const mult = p.symbol === "EURUSD" || p.symbol === "GBPUSD" ? 100000 : (p.symbol === "XAUUSD" ? 100 : 1);
       p.pnl = +(diff * p.lot * mult * 0.12).toFixed(2);
       floatPnl += p.pnl;
-    }
+    });
 
     const bal = app.accountMode === "DEMO" ? app.demoBalance : app.liveBalance;
     const startBal = app.accountMode === "DEMO" ? app.demoStart : app.liveStart;
@@ -1543,7 +1535,6 @@
     const pullbackRatio = parseFloat(document.getElementById("setPullbackPct").value) || 0.70;
 
     if (app.botRunning) {
-      // Auto-Stop Profit Target or Max Drawdown
       if (cycleNet >= targetProfit) {
         closeBasket("Profit Target Auto-Stop");
         app.botRunning = false;
@@ -1559,7 +1550,6 @@
         return;
       }
 
-      // Peak-Profit Pullback Lock (Video behavior)
       if (app.positions.length > 0) {
         if (floatPnl > app.peakPnl) app.peakPnl = floatPnl;
         const armThreshold = Math.max(0.80, targetProfit * 0.12);
@@ -1570,7 +1560,6 @@
         }
       }
 
-      // Single-Direction Basket Scaling (NEVER mixes BUY and SELL)
       const sig = getSignal(app.activeSymbol);
       if ((Date.now() - app.lastCloseTs) > 1500 && app.positions.length < maxOrders) {
         if (app.positions.length === 0) {
@@ -1596,22 +1585,9 @@
     const sl = side === "BUY" ? +(s.price - 35 * pipUnit).toFixed(s.dec) : +(s.price + 35 * pipUnit).toFixed(s.dec);
     const tp = side === "BUY" ? +(s.price + 75 * pipUnit).toFixed(s.dec) : +(s.price - 75 * pipUnit).toFixed(s.dec);
 
-    app.positions.push({
-      id: Date.now() + Math.random(),
-      symbol: sym,
-      side,
-      lot,
-      entry: s.price,
-      sl,
-      tp,
-      pnl: 0,
-      time: new Date().toLocaleTimeString()
-    });
+    app.positions.push({ id: Date.now() + Math.random(), symbol: sym, side, lot, entry: s.price, sl, tp, pnl: 0, time: new Date().toLocaleTimeString() });
   }
 
-  /* =========================
-     8. UI RENDERING & MT5 CHART
-  ========================= */
   function updateAllUI() {
     const bal = app.accountMode === "DEMO" ? app.demoBalance : app.liveBalance;
     const floatPnl = app.positions.reduce((a, p) => a + p.pnl, 0);
@@ -1631,9 +1607,7 @@
     topFl.textContent = `${floatPnl >= 0 ? "+" : "-"}$${Math.abs(floatPnl).toFixed(2)}`;
     topFl.className = "mono " + (floatPnl >= 0 ? "text-emerald" : "text-crimson");
 
-    // Quotes List
-    const qWrap = document.getElementById("quotesContainer");
-    qWrap.innerHTML = Object.keys(SYMBOLS).map(sym => {
+    document.getElementById("quotesContainer").innerHTML = Object.keys(SYMBOLS).map(sym => {
       const s = SYMBOLS[sym];
       const ask = +(s.price + (s.dec === 5 ? 0.00008 : s.step * 0.25)).toFixed(s.dec);
       const isUp = s.candles[s.candles.length - 1].c >= s.candles[s.candles.length - 1].o;
@@ -1658,7 +1632,6 @@
       `;
     }).join("");
 
-    // Active Positions
     document.getElementById("positionsCountTitle").textContent = `POSITIONS (${app.positions.length})`;
     const pWrap = document.getElementById("openPositionsWrap");
     if (app.positions.length === 0) {
@@ -1671,16 +1644,10 @@
         return `
           <div class="glass-card order-card">
             <div>
-              <div style="font-weight:800;font-size:0.86rem;">
-                ${p.symbol} <span class="${sCls}">${p.side} ${p.lot.toFixed(2)}</span>
-              </div>
-              <div class="mono" style="font-size:0.7rem;color:var(--text-secondary);">
-                ${p.entry.toFixed(s.dec)} → ${s.price.toFixed(s.dec)} | SL:${p.sl} TP:${p.tp}
-              </div>
+              <div style="font-weight:800;font-size:0.86rem;">${p.symbol} <span class="${sCls}">${p.side} ${p.lot.toFixed(2)}</span></div>
+              <div class="mono" style="font-size:0.7rem;color:var(--text-secondary);">${p.entry.toFixed(s.dec)} → ${s.price.toFixed(s.dec)} | SL:${p.sl} TP:${p.tp}</div>
             </div>
-            <div class="mono ${cls}" style="font-weight:800;font-size:0.95rem;">
-              ${p.pnl >= 0 ? "+" : "-"}$${Math.abs(p.pnl).toFixed(2)}
-            </div>
+            <div class="mono ${cls}" style="font-weight:800;font-size:0.95rem;">${p.pnl >= 0 ? "+" : "-"}$${Math.abs(p.pnl).toFixed(2)}</div>
           </div>
         `;
       }).join("");
@@ -1717,7 +1684,6 @@
     app.history = [];
     saveUserVault();
     renderHistory();
-    toast("History cleared.");
   }
 
   function renderNewsDesk() {
@@ -1761,6 +1727,7 @@
     const sig = getSignal(app.activeSymbol);
     document.getElementById("hudSym").textContent = `${app.activeSymbol} • ${app.timeframe}`;
     document.getElementById("hudSignal").textContent = `AI SIGNAL: ${sig}`;
+    document.getElementById("hudFeed").textContent = app.twelveConnected ? "FEED: TWELVEDATA" : "FEED: ENGINE";
 
     let minP = Infinity, maxP = -Infinity;
     s.candles.forEach(c => { if (c.l < minP) minP = c.l; if (c.h > maxP) maxP = c.h; });
@@ -1768,7 +1735,6 @@
     minP -= pad; maxP += pad;
     const toY = px => h - ((px - minP) / (maxP - minP)) * h;
 
-    // Grid
     ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--chart-grid");
     ctx.lineWidth = 1;
     for (let i = 1; i <= 5; i++) {
@@ -1799,7 +1765,6 @@
       });
     }
 
-    // Active Entry, SL, TP lines
     app.positions.forEach(p => {
       if (p.symbol !== app.activeSymbol) return;
       const ey = toY(p.entry);
@@ -1815,7 +1780,6 @@
       ctx.setLineDash([]);
     });
 
-    // Current Price Line & Scale Box
     const cy = toY(s.price);
     ctx.strokeStyle = "#00f0ff";
     ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w - 56, cy); ctx.stroke();
@@ -1835,7 +1799,6 @@
     setTimeout(() => el.remove(), 3400);
   }
 
-  // Boot & Auto-Restore Session
   seedCandles();
   (function bootSession() {
     const activeEmail = localStorage.getItem(VAULT_SESSION_KEY);
@@ -1846,6 +1809,7 @@
   })();
 
   setInterval(marketTick, 1000);
+  setInterval(syncTwelveDataNow, 30000);
   window.addEventListener("resize", drawMT5Chart);
 </script>
 </body>
