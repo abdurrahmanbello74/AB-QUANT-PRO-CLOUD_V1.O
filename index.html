@@ -648,7 +648,7 @@
       </button>
       <button class="drawer-item" onclick="goPage('Bridge')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-        <span data-i18n="navBridge">MT5 / Exness Connection</span>
+        <span data-i18n="navBridge">MT5 / Exness / Headway Bridge</span>
       </button>
       <button class="drawer-item" onclick="goPage('Settings')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -821,38 +821,60 @@
       </div>
     </section>
 
-    <!-- PAGE 6: MT5 / EXNESS BRIDGE -->
+    <!-- PAGE 6: MT5 / EXNESS / HEADWAY BRIDGE -->
     <section id="pageBridge" class="page-sec hidden">
       <div class="glass-card" style="padding:15px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong data-i18n="mt5BridgeTitle">MT5 / Exness Broker Connection</strong>
+          <strong data-i18n="mt5BridgeTitle">MT5 / Exness / Headway Bridge</strong>
           <span class="mono" style="font-size:0.72rem;" id="bridgeStatusText">DISCONNECTED</span>
         </div>
+
         <div class="form-group">
           <label class="form-label">Broker</label>
-          <select class="form-select" id="brBroker" onchange="updateBrokerServer()">
-            <option value="Exness">Exness Technologies Ltd</option>
+          <select class="form-select" id="brBrokerSelect" onchange="handleBrokerSelection()">
+            <option value="Headway">Headway</option>
+            <option value="Exness" selected>Exness Technologies Ltd</option>
             <option value="JustMarkets">JustMarkets Global</option>
             <option value="ICMarkets">IC Markets</option>
             <option value="Deriv">Deriv MT5</option>
+            <option value="CUSTOM">Custom / Type Broker Name...</option>
           </select>
         </div>
+
+        <div class="form-group hidden" id="customBrokerWrap">
+          <label class="form-label">Type Custom Broker Name</label>
+          <input type="text" class="form-input" id="brCustomBroker" placeholder="e.g. Headway, FBS, Octa..." oninput="saveUserVault()" />
+        </div>
+
         <div class="form-group">
           <label class="form-label">MT5 Server</label>
           <input type="text" class="form-input" id="brServer" value="Exness-MT5Real14" />
         </div>
+
         <div class="form-group">
           <label class="form-label">MT5 Login ID</label>
           <input type="text" class="form-input" id="brLogin" placeholder="e.g. 477731276" />
         </div>
+
         <div class="form-group">
           <label class="form-label">MT5 Password</label>
           <input type="password" class="form-input" id="brPass" placeholder="••••••••" />
         </div>
+
         <div class="form-group">
-          <label class="form-label">MetaApi / Cloud Bridge Token</label>
-          <input type="text" class="form-input" id="brToken" placeholder="Optional REST Bridge Token" />
+          <label class="form-label">Execution Bridge Webhook URL (HTTPS)</label>
+          <input type="url" class="form-input mono" id="brEndpoint" placeholder="https://your-bridge-server.com/api/order" />
         </div>
+
+        <div class="form-group">
+          <label class="form-label">MetaApi / Bridge Auth Token</label>
+          <input type="password" class="form-input mono" id="brToken" placeholder="Paste API / Bridge Bearer Token" />
+        </div>
+
+        <div class="mono" style="font-size:0.68rem;color:var(--text-secondary);margin-bottom:10px;" id="bridgeExecLog">
+          Bridge Queue: Ready (No remote endpoint set yet)
+        </div>
+
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <button class="btn btn-emerald" onclick="saveAndConnectMT5()" data-i18n="connectMt5Btn">Connect MT5</button>
           <button class="btn btn-outline" onclick="disconnectMT5()" data-i18n="disconnectMt5Btn">Disconnect</button>
@@ -860,7 +882,7 @@
       </div>
     </section>
 
-    <!-- PAGE 7: APP SETTINGS (INCLUDES TWELVEDATA API KEY) -->
+    <!-- PAGE 7: APP SETTINGS -->
     <section id="pageSettings" class="page-sec hidden">
       <div class="glass-card" style="padding:15px;display:flex;flex-direction:column;gap:14px;">
         <strong style="font-size:0.95rem;" data-i18n="navSettings">App Settings</strong>
@@ -868,7 +890,7 @@
         <div class="form-group" style="margin:0;">
           <label class="form-label" data-i18n="twelveApiLbl">TwelveData Market API Key</label>
           <div style="display:flex;gap:8px;">
-            <input type="text" class="form-input mono" id="setTwelveApiKey" value="pk_test_0ba0b8b67cc4950baffb4ecae70675d8f" />
+            <input type="password" class="form-input mono" id="setTwelveApiKey" placeholder="Paste your TwelveData API key" />
             <button class="btn btn-cyan" style="width:auto;padding:0 14px;" onclick="saveTwelveApiKey()">Sync</button>
           </div>
           <div class="mono" style="font-size:0.68rem;color:var(--text-secondary);margin-top:4px;" id="twelveApiStatus">Status: Ready to sync</div>
@@ -966,7 +988,7 @@
       navTrade: "Trade & AI Engine",
       navHistory: "Order History",
       navNews: "Economic News & Signals",
-      navBridge: "MT5 / Exness Connection",
+      navBridge: "MT5 / Exness / Headway Bridge",
       navSettings: "App Settings",
       logoutBtn: "Sign Out",
       tapSymbolHint: "Tap any pair to open Full-Screen Chart",
@@ -983,7 +1005,7 @@
       clearHistBtn: "Clear",
       newsTitle: "Economic News & AI Scanner",
       armNewsBtn: "Arm News Sniper",
-      mt5BridgeTitle: "MT5 / Exness Broker Connection",
+      mt5BridgeTitle: "MT5 / Exness / Headway Bridge",
       connectMt5Btn: "Connect MT5",
       disconnectMt5Btn: "Disconnect",
       twelveApiLbl: "TwelveData Market API Key",
@@ -1011,7 +1033,7 @@
       navTrade: "Ciniki & Injin AI",
       navHistory: "Tarihin Odairi (History)",
       navNews: "Labaran Kasuwa & Signals",
-      navBridge: "Hada MT5 / Exness",
+      navBridge: "Hada MT5 / Exness / Headway",
       navSettings: "Saitunan Manhaja (Settings)",
       logoutBtn: "Fita Daga Asusu",
       tapSymbolHint: "Danna kowace kasuwa domin bude babban Chart",
@@ -1028,7 +1050,7 @@
       clearHistBtn: "Goge",
       newsTitle: "Labaran Kasuwa & Binciken AI",
       armNewsBtn: "Shirya News Sniper",
-      mt5BridgeTitle: "Hada Asusun MT5 / Exness",
+      mt5BridgeTitle: "Hada Asusun MT5 / Exness / Headway",
       connectMt5Btn: "Hada MT5",
       disconnectMt5Btn: "Cire Hadi",
       twelveApiLbl: "Makullin API na TwelveData",
@@ -1081,10 +1103,27 @@
     lastCloseTs: 0,
     theme: "dark",
     lang: "en",
-    twelveApiKey: "pk_test_0ba0b8b67cc4950baffb4ecae70675d8f",
+    twelveApiKey: "",
     twelveConnected: false,
-    mt5: { connected: false, broker: "Exness", server: "Exness-MT5Real14", login: "" }
+    mt5: {
+      connected: false,
+      brokerSelect: "Exness",
+      customBroker: "",
+      broker: "Exness",
+      server: "Exness-MT5Real14",
+      login: "",
+      endpoint: "",
+      token: ""
+    }
   };
+
+  function getEffectiveBrokerName() {
+    const sel = document.getElementById("brBrokerSelect").value;
+    if (sel === "CUSTOM") {
+      return document.getElementById("brCustomBroker").value.trim() || "Custom Broker";
+    }
+    return sel;
+  }
 
   function saveUserVault() {
     if (!app.currentUserEmail) return;
@@ -1145,8 +1184,17 @@
         history: [],
         theme: "dark",
         lang: "en",
-        twelveApiKey: "pk_test_0ba0b8b67cc4950baffb4ecae70675d8f",
-        mt5: { connected: false, broker: "Exness", server: "Exness-MT5Real14", login: "" }
+        twelveApiKey: "",
+        mt5: {
+          connected: false,
+          brokerSelect: "Exness",
+          customBroker: "",
+          broker: "Exness",
+          server: "Exness-MT5Real14",
+          login: "",
+          endpoint: "",
+          token: ""
+        }
       }
     };
     saveAllUsers(users);
@@ -1180,18 +1228,30 @@
     app.history = d.history || [];
     app.theme = d.theme || "dark";
     app.lang = d.lang || "en";
-    app.twelveApiKey = d.twelveApiKey || "pk_test_0ba0b8b67cc4950baffb4ecae70675d8f";
-    app.mt5 = d.mt5 || { connected: false, broker: "Exness", server: "Exness-MT5Real14", login: "" };
+    app.twelveApiKey = d.twelveApiKey || "";
+    app.mt5 = Object.assign({
+      connected: false,
+      brokerSelect: "Exness",
+      customBroker: "",
+      broker: "Exness",
+      server: "Exness-MT5Real14",
+      login: "",
+      endpoint: "",
+      token: ""
+    }, d.mt5 || {});
 
     document.getElementById("drawerUserName").textContent = record.name;
     document.getElementById("drawerUserEmail").textContent = record.email;
     document.getElementById("setTwelveApiKey").value = app.twelveApiKey;
     if (d.pullback) document.getElementById("setPullbackPct").value = d.pullback;
-    if (app.mt5.login) {
-      document.getElementById("brBroker").value = app.mt5.broker;
-      document.getElementById("brServer").value = app.mt5.server;
-      document.getElementById("brLogin").value = app.mt5.login;
-    }
+
+    document.getElementById("brBrokerSelect").value = app.mt5.brokerSelect || "Exness";
+    document.getElementById("brCustomBroker").value = app.mt5.customBroker || "";
+    document.getElementById("customBrokerWrap").classList.toggle("hidden", (app.mt5.brokerSelect !== "CUSTOM"));
+    document.getElementById("brServer").value = app.mt5.server || "Exness-MT5Real14";
+    document.getElementById("brLogin").value = app.mt5.login || "";
+    document.getElementById("brEndpoint").value = app.mt5.endpoint || "";
+    document.getElementById("brToken").value = app.mt5.token || "";
 
     setTheme(app.theme, false);
     setAppLang(app.lang, false);
@@ -1239,7 +1299,7 @@
     if (!key) {
       app.twelveConnected = false;
       badge.textContent = "SIM ENGINE";
-      stEl.textContent = "Status: Using local market tick engine";
+      stEl.textContent = "Status: Enter TwelveData API key & tap Sync";
       return;
     }
     try {
@@ -1275,7 +1335,7 @@
         app.twelveConnected = false;
         badge.textContent = "TEST / ENGINE";
         badge.className = "pill-btn active-demo mono";
-        stEl.textContent = "Status: Test key active; running continuous tick engine";
+        stEl.textContent = "Status: Key returned sandbox/plan message; tick engine active";
       }
       updateAllUI();
       drawMT5Chart();
@@ -1368,24 +1428,48 @@
     toast("Demo balance reset to $" + amt.toFixed(2));
   }
 
-  function updateBrokerServer() {
-    const b = document.getElementById("brBroker").value;
-    const map = { Exness: "Exness-MT5Real14", JustMarkets: "JustMarkets-Live", ICMarkets: "ICMarketsSC-MT5", Deriv: "Deriv-Server" };
-    document.getElementById("brServer").value = map[b] || "MT5-Live";
+  /* =========================
+     BROKER & ORDER EXECUTION BRIDGE
+  ========================= */
+  function handleBrokerSelection() {
+    const sel = document.getElementById("brBrokerSelect").value;
+    const isCustom = sel === "CUSTOM";
+    document.getElementById("customBrokerWrap").classList.toggle("hidden", !isCustom);
+
+    const serverMap = {
+      Headway: "Headway-Real",
+      Exness: "Exness-MT5Real14",
+      JustMarkets: "JustMarkets-Live",
+      ICMarkets: "ICMarketsSC-MT5",
+      Deriv: "Deriv-Server"
+    };
+    if (!isCustom && serverMap[sel]) {
+      document.getElementById("brServer").value = serverMap[sel];
+    }
+    saveUserVault();
   }
 
   function saveAndConnectMT5() {
     const login = document.getElementById("brLogin").value.trim();
     if (!login) { toast("Enter MT5 Login ID first."); return; }
+
+    const brokerSelect = document.getElementById("brBrokerSelect").value;
+    const customBroker = document.getElementById("brCustomBroker").value.trim();
+    const brokerName = getEffectiveBrokerName();
+
     app.mt5 = {
       connected: true,
-      broker: document.getElementById("brBroker").value,
+      brokerSelect,
+      customBroker,
+      broker: brokerName,
       server: document.getElementById("brServer").value.trim(),
-      login
+      login,
+      endpoint: document.getElementById("brEndpoint").value.trim(),
+      token: document.getElementById("brToken").value.trim()
     };
     saveUserVault();
     updateBridgeBadges();
-    toast("Connected to " + app.mt5.broker + " (#" + login + ")");
+    toast("Connected to " + brokerName + " (#" + login + ")");
   }
 
   function disconnectMT5() {
@@ -1396,10 +1480,58 @@
   }
 
   function updateBridgeBadges() {
-    const txt = app.mt5.connected ? `${app.mt5.broker} #${app.mt5.login}` : "Disconnected";
+    const bName = app.mt5.broker || getEffectiveBrokerName();
+    const txt = app.mt5.connected ? `${bName} #${app.mt5.login}` : "Disconnected";
     document.getElementById("drawerMt5Badge").textContent = "MT5: " + txt;
     document.getElementById("bridgeStatusText").textContent = app.mt5.connected ? "CONNECTED" : "DISCONNECTED";
     document.getElementById("bridgeStatusText").className = "mono " + (app.mt5.connected ? "text-emerald" : "text-amber");
+
+    const logEl = document.getElementById("bridgeExecLog");
+    if (logEl) {
+      logEl.textContent = app.mt5.endpoint
+        ? `Bridge Endpoint Active: ${app.mt5.endpoint} (${app.accountMode})`
+        : "Bridge Queue: Local ledger active (add HTTPS Bridge URL for remote MT5 push)";
+    }
+  }
+
+  async function dispatchBridgePayload(payload) {
+    const endpoint = app.mt5.endpoint || document.getElementById("brEndpoint")?.value.trim();
+    const token = app.mt5.token || document.getElementById("brToken")?.value.trim();
+    const logEl = document.getElementById("bridgeExecLog");
+
+    const fullPayload = Object.assign({
+      accountMode: app.accountMode,
+      broker: app.mt5.broker || getEffectiveBrokerName(),
+      server: app.mt5.server,
+      login: app.mt5.login,
+      timestamp: new Date().toISOString()
+    }, payload);
+
+    if (!endpoint) {
+      if (logEl) logEl.textContent = `[LOCAL] ${fullPayload.action} ${fullPayload.symbol || ""} ${fullPayload.side || ""}`;
+      return { ok: false, reason: "NO_ENDPOINT" };
+    }
+
+    try {
+      const headers = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(fullPayload)
+      });
+      const json = await res.json().catch(() => ({}));
+      if (logEl) {
+        logEl.textContent = `[SENT ${res.status}] ${fullPayload.action} -> Ticket: ${json.ticket || "OK"}`;
+      }
+      return { ok: res.ok, status: res.status, data: json };
+    } catch (err) {
+      if (logEl) {
+        logEl.textContent = `[BRIDGE ERR] ${fullPayload.action} queued locally (${err.message})`;
+      }
+      return { ok: false, reason: err.message };
+    }
   }
 
   function setTimeframe(tf, btn) {
@@ -1432,7 +1564,20 @@
     const sl = side === "BUY" ? +(s.price - slPips * pipUnit).toFixed(s.dec) : +(s.price + slPips * pipUnit).toFixed(s.dec);
     const tp = side === "BUY" ? +(s.price + tpPips * pipUnit).toFixed(s.dec) : +(s.price - tpPips * pipUnit).toFixed(s.dec);
 
-    app.positions.push({ id: Date.now() + Math.random(), symbol: sym, side, lot, entry: s.price, sl, tp, pnl: 0, time: new Date().toLocaleTimeString() });
+    const orderObj = {
+      id: Date.now() + Math.random(),
+      symbol: sym,
+      side,
+      lot,
+      entry: s.price,
+      sl,
+      tp,
+      pnl: 0,
+      time: new Date().toLocaleTimeString()
+    };
+    app.positions.push(orderObj);
+    dispatchBridgePayload({ action: "OPEN_ORDER", source: "MANUAL", order: orderObj, symbol: sym, side, lot, entry: s.price, sl, tp });
+
     toast(`${side} ${lot} ${sym} @ ${s.price.toFixed(s.dec)}`);
     updateAllUI();
     drawMT5Chart();
@@ -1470,9 +1615,10 @@
   function closeBasket(reason) {
     if (app.positions.length === 0) return;
     let total = 0;
+    const closedBatch = [];
     app.positions.forEach(p => {
       total += p.pnl;
-      app.history.unshift({
+      const item = {
         symbol: p.symbol,
         side: p.side,
         lot: p.lot,
@@ -1480,11 +1626,15 @@
         close: SYMBOLS[p.symbol].price,
         pnl: p.pnl,
         time: new Date().toLocaleTimeString()
-      });
+      };
+      closedBatch.push(item);
+      app.history.unshift(item);
     });
     if (app.history.length > 100) app.history.length = 100;
     if (app.accountMode === "DEMO") app.demoBalance = +(app.demoBalance + total).toFixed(2);
     else app.liveBalance = +(app.liveBalance + total).toFixed(2);
+
+    dispatchBridgePayload({ action: "CLOSE_BASKET", reason, realizedPnl: total, orders: closedBatch });
 
     app.positions = [];
     app.basketSide = null;
@@ -1585,7 +1735,9 @@
     const sl = side === "BUY" ? +(s.price - 35 * pipUnit).toFixed(s.dec) : +(s.price + 35 * pipUnit).toFixed(s.dec);
     const tp = side === "BUY" ? +(s.price + 75 * pipUnit).toFixed(s.dec) : +(s.price - 75 * pipUnit).toFixed(s.dec);
 
-    app.positions.push({ id: Date.now() + Math.random(), symbol: sym, side, lot, entry: s.price, sl, tp, pnl: 0, time: new Date().toLocaleTimeString() });
+    const orderObj = { id: Date.now() + Math.random(), symbol: sym, side, lot, entry: s.price, sl, tp, pnl: 0, time: new Date().toLocaleTimeString() };
+    app.positions.push(orderObj);
+    dispatchBridgePayload({ action: "OPEN_ORDER", source: "AI_BOT", botMode: app.botMode, order: orderObj, symbol: sym, side, lot, entry: s.price, sl, tp });
   }
 
   function updateAllUI() {
