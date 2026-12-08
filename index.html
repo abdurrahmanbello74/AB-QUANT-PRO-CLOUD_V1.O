@@ -477,6 +477,32 @@
       justify-content: space-between;
     }
 
+    .news-card-box {
+      padding: 12px 13px;
+      margin-bottom: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .news-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: var(--bg-input);
+      border: 1px solid var(--border-glass);
+    }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -810,14 +836,71 @@
       <div id="historyListWrap"></div>
     </section>
 
-    <!-- PAGE 5: ECONOMIC NEWS -->
+    <!-- PAGE 5: ECONOMIC NEWS & SIGNALS + AUTO HISTORY -->
     <section id="pageNews" class="page-sec hidden">
-      <div class="glass-card" style="padding:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong data-i18n="newsTitle">Economic News & AI Scanner</strong>
+      <div class="glass-card" style="padding:14px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+          <div>
+            <strong data-i18n="newsTitle">Economic News & AI Scanner</strong>
+            <div class="mono" style="font-size:0.68rem;color:var(--text-secondary);" id="newsLiveClock">Clock syncing...</div>
+          </div>
           <button class="btn btn-cyan" style="width:auto;padding:7px 12px;font-size:0.75rem;" onclick="armNewsMode()" data-i18n="armNewsBtn">Arm News Sniper</button>
         </div>
+
+        <div class="param-grid" style="margin-bottom:10px;">
+          <div class="param-cell">
+            <label>News Name</label>
+            <input type="text" id="customNewsTitle" placeholder="e.g. US CPI / NFP" />
+          </div>
+          <div class="param-cell">
+            <label>Pair / Currency</label>
+            <input type="text" id="customNewsPair" value="XAUUSD" />
+          </div>
+          <div class="param-cell">
+            <label>Date (YYYY-MM-DD)</label>
+            <input type="date" id="customNewsDate" />
+          </div>
+          <div class="param-cell">
+            <label>Time (24h HH:MM)</label>
+            <input type="time" id="customNewsTime" />
+          </div>
+          <div class="param-cell">
+            <label>Impact</label>
+            <select id="customNewsImpact">
+              <option value="HIGH" selected>HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+            </select>
+          </div>
+          <div class="param-cell">
+            <label>News Signal</label>
+            <select id="customNewsBias">
+              <option value="BUY" selected>BUY (BULLISH)</option>
+              <option value="SELL">SELL (BEARISH)</option>
+              <option value="WAIT">WAIT / VOLATILE</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="param-cell" style="margin-bottom:10px;">
+          <label>Signal Note / Market Plan</label>
+          <input type="text" id="customNewsNote" placeholder="e.g. Watch reaction & candle close after release" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+          <button class="btn btn-emerald" onclick="addScheduledNews()">Add Scheduled News</button>
+          <button class="btn btn-outline" onclick="resetDefaultNews()">Reset Sample News</button>
+        </div>
+
+        <div style="font-size:0.74rem;font-weight:800;color:var(--cyan);margin-bottom:7px;">UPCOMING NEWS & SIGNALS</div>
         <div id="newsItemsContainer"></div>
+      </div>
+
+      <div class="glass-card" style="padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong>RELEASED NEWS HISTORY (AUTO-MOVED WHEN TIME ARRIVES)</strong>
+          <button class="pill-btn active-demo" onclick="clearNewsHistory()">Clear</button>
+        </div>
+        <div id="newsHistoryContainer"></div>
       </div>
     </section>
 
@@ -863,7 +946,7 @@
 
         <div class="form-group">
           <label class="form-label">Execution Bridge Webhook URL (HTTPS)</label>
-          <input type="url" class="form-input mono" id="brEndpoint" placeholder="https://your-bridge-server.com/api/order" />
+          <input type="url" class="form-input mono" id="brEndpoint" placeholder="https://your-bridge-server.com/webhook/order" />
         </div>
 
         <div class="form-group">
@@ -1068,6 +1151,50 @@
   const VAULT_USERS_KEY = "abquant_users_v2";
   const VAULT_SESSION_KEY = "abquant_active_session_v2";
 
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function defaultNewsItems() {
+    const d = todayStr();
+    return [
+      {
+        id: "nw_1",
+        title: "US Non-Farm Payrolls (NFP)",
+        pair: "XAUUSD",
+        date: d,
+        time: "13:30",
+        impact: "HIGH",
+        bias: "BUY",
+        note: "Strong jobs miss or softer wages can push XAUUSD higher; wait for post-release candle."
+      },
+      {
+        id: "nw_2",
+        title: "US CPI Inflation Report",
+        pair: "XAUUSD",
+        date: d,
+        time: "14:30",
+        impact: "HIGH",
+        bias: "BUY",
+        note: "High spike risk on release; confirm breakout direction before scaling."
+      },
+      {
+        id: "nw_3",
+        title: "ECB Interest Rate Decision",
+        pair: "EURUSD",
+        date: d,
+        time: "18:15",
+        impact: "HIGH",
+        bias: "SELL",
+        note: "Watch rate statement and press conference liquidity sweeps."
+      }
+    ];
+  }
+
   async function hashPassword(plain) {
     const enc = new TextEncoder().encode(plain + "::ABQ_SALT_2026");
     const buf = await crypto.subtle.digest("SHA-256", enc);
@@ -1099,6 +1226,8 @@
     basketSide: null,
     positions: [],
     history: [],
+    upcomingNews: defaultNewsItems(),
+    newsHistory: [],
     peakPnl: 0,
     lastCloseTs: 0,
     theme: "dark",
@@ -1136,6 +1265,8 @@
       liveBalance: app.liveBalance,
       liveStart: app.liveStart,
       history: app.history,
+      upcomingNews: app.upcomingNews,
+      newsHistory: app.newsHistory,
       theme: app.theme,
       lang: app.lang,
       twelveApiKey: app.twelveApiKey,
@@ -1182,6 +1313,8 @@
         liveBalance: 500.00,
         liveStart: 500.00,
         history: [],
+        upcomingNews: defaultNewsItems(),
+        newsHistory: [],
         theme: "dark",
         lang: "en",
         twelveApiKey: "",
@@ -1226,6 +1359,8 @@
     app.liveBalance = d.liveBalance ?? 500.00;
     app.liveStart = d.liveStart ?? app.liveBalance;
     app.history = d.history || [];
+    app.upcomingNews = Array.isArray(d.upcomingNews) ? d.upcomingNews : defaultNewsItems();
+    app.newsHistory = Array.isArray(d.newsHistory) ? d.newsHistory : [];
     app.theme = d.theme || "dark";
     app.lang = d.lang || "en";
     app.twelveApiKey = d.twelveApiKey || "";
@@ -1243,6 +1378,7 @@
     document.getElementById("drawerUserName").textContent = record.name;
     document.getElementById("drawerUserEmail").textContent = record.email;
     document.getElementById("setTwelveApiKey").value = app.twelveApiKey;
+    document.getElementById("customNewsDate").value = todayStr();
     if (d.pullback) document.getElementById("setPullbackPct").value = d.pullback;
 
     document.getElementById("brBrokerSelect").value = app.mt5.brokerSelect || "Exness";
@@ -1262,6 +1398,7 @@
     document.getElementById("workspace").classList.remove("hidden");
     goPage("Quotes");
     renderHistory();
+    checkAndMoveReleasedNews();
     syncTwelveDataNow();
   }
 
@@ -1384,7 +1521,10 @@
     });
     document.getElementById("topViewTitle").textContent = page === "Chart" ? `${app.activeSymbol} (${app.timeframe})` : page;
     if (page === "Chart") drawMT5Chart();
-    if (page === "News") renderNewsDesk();
+    if (page === "News") {
+      checkAndMoveReleasedNews();
+      renderNewsDesk();
+    }
   }
 
   function setTheme(theme, persist = true) {
@@ -1500,6 +1640,7 @@
     const logEl = document.getElementById("bridgeExecLog");
 
     const fullPayload = Object.assign({
+      mode: app.accountMode,
       accountMode: app.accountMode,
       broker: app.mt5.broker || getEffectiveBrokerName(),
       server: app.mt5.server,
@@ -1523,7 +1664,7 @@
       });
       const json = await res.json().catch(() => ({}));
       if (logEl) {
-        logEl.textContent = `[SENT ${res.status}] ${fullPayload.action} -> Ticket: ${json.ticket || "OK"}`;
+        logEl.textContent = `[SENT ${res.status}] ${fullPayload.action} -> Ticket: ${json.ticket || json.order?.status || "OK"}`;
       }
       return { ok: res.ok, status: res.status, data: json };
     } catch (err) {
@@ -1533,6 +1674,10 @@
       return { ok: false, reason: err.message };
     }
   }
+
+  window.sendBridgeOrder = function(opts = {}) {
+    return dispatchBridgePayload(Object.assign({ action: "OPEN_ORDER" }, opts));
+  };
 
   function setTimeframe(tf, btn) {
     app.timeframe = tf;
@@ -1838,21 +1983,155 @@
     renderHistory();
   }
 
+  /* =========================
+     NEWS SIGNALS & AUTO HISTORY
+  ========================= */
+  function isNewsDue(item, now = new Date()) {
+    if (!item.date || !item.time) return false;
+    const target = new Date(`${item.date}T${item.time}:00`);
+    if (Number.isNaN(target.getTime())) return false;
+    return now >= target;
+  }
+
+  function checkAndMoveReleasedNews() {
+    const now = new Date();
+    const clk = document.getElementById("newsLiveClock");
+    if (clk) clk.textContent = `Now: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`;
+
+    let movedAny = false;
+    const remaining = [];
+    for (const item of app.upcomingNews) {
+      if (isNewsDue(item, now)) {
+        app.newsHistory.unshift(Object.assign({}, item, {
+          releasedAt: now.toLocaleTimeString()
+        }));
+        movedAny = true;
+      } else {
+        remaining.push(item);
+      }
+    }
+
+    if (movedAny) {
+      app.upcomingNews = remaining;
+      if (app.newsHistory.length > 60) app.newsHistory.length = 60;
+      saveUserVault();
+    }
+
+    if (!document.getElementById("pageNews").classList.contains("hidden")) {
+      renderNewsDesk();
+    }
+  }
+
+  function addScheduledNews() {
+    const title = document.getElementById("customNewsTitle").value.trim();
+    const pair = (document.getElementById("customNewsPair").value.trim() || "XAUUSD").toUpperCase();
+    const date = document.getElementById("customNewsDate").value;
+    const time = document.getElementById("customNewsTime").value;
+    const impact = document.getElementById("customNewsImpact").value;
+    const bias = document.getElementById("customNewsBias").value;
+    const note = document.getElementById("customNewsNote").value.trim() || "Monitor price reaction and spread around release.";
+
+    if (!title || !date || !time) {
+      toast("Enter News Name, Date, and Time.");
+      return;
+    }
+
+    app.upcomingNews.push({
+      id: "nw_" + Date.now(),
+      title,
+      pair,
+      date,
+      time,
+      impact,
+      bias,
+      note
+    });
+
+    document.getElementById("customNewsTitle").value = "";
+    document.getElementById("customNewsNote").value = "";
+    saveUserVault();
+    checkAndMoveReleasedNews();
+    renderNewsDesk();
+    toast("Scheduled news added.");
+  }
+
+  function moveSingleNewsToHistory(id) {
+    const idx = app.upcomingNews.findIndex(n => n.id === id);
+    if (idx === -1) return;
+    const [item] = app.upcomingNews.splice(idx, 1);
+    app.newsHistory.unshift(Object.assign({}, item, {
+      releasedAt: new Date().toLocaleTimeString()
+    }));
+    saveUserVault();
+    renderNewsDesk();
+    toast("Moved news to History.");
+  }
+
+  function resetDefaultNews() {
+    app.upcomingNews = defaultNewsItems();
+    saveUserVault();
+    checkAndMoveReleasedNews();
+    renderNewsDesk();
+    toast("Default news loaded.");
+  }
+
+  function clearNewsHistory() {
+    app.newsHistory = [];
+    saveUserVault();
+    renderNewsDesk();
+  }
+
   function renderNewsDesk() {
-    const items = [
-      { title: "US Non-Farm Payrolls (NFP)", pair: "XAUUSD", impact: "HIGH", inMins: 14, bias: "BUY" },
-      { title: "US CPI Inflation Report", pair: "XAUUSD", impact: "HIGH", inMins: 48, bias: "BUY" },
-      { title: "ECB Interest Rate Decision", pair: "EURUSD", impact: "HIGH", inMins: 92, bias: "SELL" }
-    ];
-    document.getElementById("newsItemsContainer").innerHTML = items.map(n => `
-      <div class="glass-card order-card">
-        <div>
-          <div style="font-weight:800;font-size:0.84rem;">${n.title}</div>
-          <div class="mono" style="font-size:0.7rem;color:var(--text-secondary);">${n.pair} • ${n.impact} IMPACT • T-${n.inMins}m</div>
-        </div>
-        <span class="mono ${n.bias === 'BUY' ? 'text-emerald' : 'text-crimson'}" style="font-weight:800;">${n.bias}</span>
-      </div>
-    `).join("");
+    const upEl = document.getElementById("newsItemsContainer");
+    const histEl = document.getElementById("newsHistoryContainer");
+
+    if (!app.upcomingNews.length) {
+      upEl.innerHTML = `<div class="glass-card" style="padding:14px;font-size:0.78rem;color:var(--text-muted);text-align:center;">No upcoming news scheduled. Add one above.</div>`;
+    } else {
+      upEl.innerHTML = app.upcomingNews.map(n => {
+        const bCls = n.bias === "BUY" ? "text-emerald" : (n.bias === "SELL" ? "text-crimson" : "text-amber");
+        return `
+          <div class="glass-card news-card-box">
+            <div class="news-top-row">
+              <div>
+                <strong style="font-size:0.86rem;">${n.title}</strong>
+                <span class="mono" style="font-size:0.7rem;color:var(--text-secondary);"> • ${n.pair}</span>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span class="mini-pill mono">${n.impact}</span>
+                <span class="mini-pill mono ${bCls}">SIGNAL: ${n.bias}</span>
+              </div>
+            </div>
+            <div class="mono" style="font-size:0.7rem;color:var(--cyan);">Date: ${n.date} • Time: ${n.time}</div>
+            <div style="font-size:0.76rem;color:var(--text-secondary);">${n.note}</div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button class="pill-btn active-demo" onclick="moveSingleNewsToHistory('${n.id}')">Mark Released → History</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (!app.newsHistory.length) {
+      histEl.innerHTML = `<div class="glass-card" style="padding:14px;font-size:0.78rem;color:var(--text-muted);text-align:center;">No released news in History yet.</div>`;
+    } else {
+      histEl.innerHTML = app.newsHistory.map(n => {
+        const bCls = n.bias === "BUY" ? "text-emerald" : (n.bias === "SELL" ? "text-crimson" : "text-amber");
+        return `
+          <div class="glass-card news-card-box">
+            <div class="news-top-row">
+              <div>
+                <strong style="font-size:0.84rem;">${n.title}</strong>
+                <span class="mono" style="font-size:0.7rem;color:var(--text-secondary);"> • ${n.pair}</span>
+              </div>
+              <span class="mini-pill mono ${bCls}">SIGNAL: ${n.bias}</span>
+            </div>
+            <div class="mono" style="font-size:0.68rem;color:var(--text-secondary);">Scheduled: ${n.date} ${n.time} • Released: ${n.releasedAt || "Done"}</div>
+            <div style="font-size:0.75rem;color:var(--text-secondary);">${n.note}</div>
+          </div>
+        `;
+      }).join("");
+    }
   }
 
   function armNewsMode() {
@@ -1961,6 +2240,7 @@
   })();
 
   setInterval(marketTick, 1000);
+  setInterval(checkAndMoveReleasedNews, 1000);
   setInterval(syncTwelveDataNow, 30000);
   window.addEventListener("resize", drawMT5Chart);
 </script>
