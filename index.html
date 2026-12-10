@@ -1400,6 +1400,7 @@
     renderHistory();
     checkAndMoveReleasedNews();
     syncTwelveDataNow();
+    syncBrokerAccountFromServer();
   }
 
   function signOutAccount() {
@@ -1521,6 +1522,7 @@
     });
     document.getElementById("topViewTitle").textContent = page === "Chart" ? `${app.activeSymbol} (${app.timeframe})` : page;
     if (page === "Chart") drawMT5Chart();
+    if (page === "Trade") syncBrokerAccountFromServer();
     if (page === "News") {
       checkAndMoveReleasedNews();
       renderNewsDesk();
@@ -1554,6 +1556,7 @@
     document.getElementById("pillLive").className = "pill-btn" + (mode === "LIVE" ? " active-live" : "");
     if (persist) saveUserVault();
     updateAllUI();
+    syncBrokerAccountFromServer();
   }
 
   function resetDemoFunds() {
@@ -1609,6 +1612,7 @@
     };
     saveUserVault();
     updateBridgeBadges();
+    syncBrokerAccountFromServer();
     toast("Connected to " + brokerName + " (#" + login + ")");
   }
 
@@ -1634,22 +1638,74 @@
     }
   }
 
+  function applyRealBrokerState(data) {
+    if (!data) return;
+    const acc = data.account || data;
+    if (typeof acc.balance === "number" && !Number.isNaN(acc.balance)) {
+      if (app.accountMode === "DEMO") app.demoBalance = acc.balance;
+      else app.liveBalance = acc.balance;
+      document.getElementById("ledBalance").textContent = `$${acc.balance.toFixed(2)}`;
+      document.getElementById("topSubStatus").textContent = `${app.accountMode} • $${acc.balance.toFixed(2)}`;
+    }
+    if (typeof acc.equity === "number" && !Number.isNaN(acc.equity)) {
+      document.getElementById("ledEquity").textContent = `$${acc.equity.toFixed(2)}`;
+    }
+    if (Array.isArray(data.positions)) {
+      app.positions = data.positions.map((pos, idx) => ({
+        id: pos.id || pos.ticket || idx,
+        symbol: pos.symbol || "XAUUSD",
+        side: pos.side || pos.type || "BUY",
+        lot: Number(pos.volume || pos.lot || 0.01),
+        entry: Number(pos.openPrice || pos.entry || SYMBOLS[pos.symbol || "XAUUSD"]?.price || 0),
+        sl: Number(pos.stopLoss || pos.sl || 0),
+        tp: Number(pos.takeProfit || pos.tp || 0),
+        pnl: Number(pos.profit ?? pos.pnl ?? 0),
+        time: pos.time || new Date().toLocaleTimeString()
+      }));
+      updateAllUI();
+    }
+  }
+
+  async function syncBrokerAccountFromServer() {
+    const endpoint = (app.mt5.endpoint || document.getElementById("brEndpoint")?.value || "").trim();
+    const token = (app.mt5.token || document.getElementById("brToken")?.value || "").trim();
+    if (!endpoint) return;
+
+    const baseUrl = endpoint.replace(/\/webhook\/order\/?$/i, "");
+    const headers = token ? { "Authorization": `Bearer ${token}` } : {};
+
+    for (const path of ["/account", "/status", "/positions"]) {
+      try {
+        const res = await fetch(`${baseUrl}${path}?mode=${encodeURIComponent(app.accountMode)}`, { headers });
+        if (res.ok) {
+          const json = await res.json();
+          applyRealBrokerState(json);
+          break;
+        }
+      } catch {
+        // Ignore if endpoint route does not exist
+      }
+    }
+  }
+
   async function dispatchBridgePayload(payload) {
-    const endpoint = app.mt5.endpoint || document.getElementById("brEndpoint")?.value.trim();
-    const token = app.mt5.token || document.getElementById("brToken")?.value.trim();
+    const endpoint = (app.mt5.endpoint || document.getElementById("brEndpoint")?.value || "").trim();
+    const token = (app.mt5.token || document.getElementById("brToken")?.value || "").trim();
     const logEl = document.getElementById("bridgeExecLog");
 
-    const fullPayload = Object.assign({
+    const cleanPayload = Object.assign({
+      action: payload.action || "OPEN_ORDER",
       mode: app.accountMode,
-      accountMode: app.accountMode,
-      broker: app.mt5.broker || getEffectiveBrokerName(),
-      server: app.mt5.server,
-      login: app.mt5.login,
-      timestamp: new Date().toISOString()
+      symbol: payload.symbol || app.activeSymbol || "XAUUSD",
+      side: payload.side || "BUY",
+      lot: Number(payload.lot || 0.01),
+      sl: payload.sl ?? null,
+      tp: payload.tp ?? null,
+      reason: payload.reason || ""
     }, payload);
 
     if (!endpoint) {
-      if (logEl) logEl.textContent = `[LOCAL] ${fullPayload.action} ${fullPayload.symbol || ""} ${fullPayload.side || ""}`;
+      if (logEl) logEl.textContent = `[LOCAL] ${cleanPayload.action} ${cleanPayload.symbol} ${cleanPayload.side} (Set Bridge URL for live MT5)`;
       return { ok: false, reason: "NO_ENDPOINT" };
     }
 
@@ -1660,17 +1716,31 @@
       const res = await fetch(endpoint, {
         method: "POST",
         headers,
-        body: JSON.stringify(fullPayload)
+        body: JSON.stringify(cleanPayload)
       });
       const json = await res.json().catch(() => ({}));
+
       if (logEl) {
-        logEl.textContent = `[SENT ${res.status}] ${fullPayload.action} -> Ticket: ${json.ticket || json.order?.status || "OK"}`;
+        logEl.textContent = res.ok
+          ? `[SENT ${res.status}] ${cleanPayload.action} ${cleanPayload.symbol} ${cleanPayload.side} (${cleanPayload.mode}) -> ${json.status || "OK"}`
+          : `[ERR ${res.status}] ${json.error || json.message || "Request rejected"}`;
+      }
+
+      if (!res.ok) {
+        toast("Bridge error: " + (json.error || res.status));
+      } else {
+        toast("Sent to MT5 Bridge: " + cleanPayload.symbol + " " + cleanPayload.side);
+      }
+
+      if (json.account || json.balance !== undefined || Array.isArray(json.positions)) {
+        applyRealBrokerState(json);
       }
       return { ok: res.ok, status: res.status, data: json };
     } catch (err) {
       if (logEl) {
-        logEl.textContent = `[BRIDGE ERR] ${fullPayload.action} queued locally (${err.message})`;
+        logEl.textContent = `[BRIDGE ERR] ${cleanPayload.action} failed: ${err.message}`;
       }
+      toast("Cannot reach server.py: check cloudflared & Bridge URL");
       return { ok: false, reason: err.message };
     }
   }
@@ -1721,7 +1791,7 @@
       time: new Date().toLocaleTimeString()
     };
     app.positions.push(orderObj);
-    dispatchBridgePayload({ action: "OPEN_ORDER", source: "MANUAL", order: orderObj, symbol: sym, side, lot, entry: s.price, sl, tp });
+    dispatchBridgePayload({ action: "OPEN_ORDER", symbol: sym, side, lot, entry: s.price, sl, tp });
 
     toast(`${side} ${lot} ${sym} @ ${s.price.toFixed(s.dec)}`);
     updateAllUI();
@@ -1736,10 +1806,31 @@
   }
 
   function startBotEngine() {
+    const endpoint = (app.mt5.endpoint || document.getElementById("brEndpoint")?.value || "").trim();
+    if (!endpoint) {
+      toast("Enter Execution Bridge Webhook URL in Bridge tab first.");
+      goPage("Bridge");
+      return;
+    }
+
     app.botRunning = true;
     document.getElementById("botRunStatus").textContent = "ACTIVE (" + app.botMode + ")";
     document.getElementById("botRunStatus").className = "mono text-emerald";
     toast("AI Execution started (" + app.botMode + ").");
+
+    const lotMode = document.getElementById("inLotSizing").value;
+    const lot = lotMode === "AUTO" ? 0.01 : parseFloat(lotMode) || 0.01;
+    const side = getSignal(app.activeSymbol);
+    const s = SYMBOLS[app.activeSymbol];
+
+    dispatchBridgePayload({
+      action: "OPEN_ORDER",
+      symbol: app.activeSymbol,
+      side,
+      lot,
+      entry: s?.price,
+      reason: "AI_BOT_START_" + app.botMode
+    });
   }
 
   function haltAndCloseAll() {
@@ -1856,11 +1947,11 @@
       }
 
       const sig = getSignal(app.activeSymbol);
-      if ((Date.now() - app.lastCloseTs) > 1500 && app.positions.length < maxOrders) {
+      if ((Date.now() - app.lastCloseTs) > 4000 && app.positions.length < maxOrders) {
         if (app.positions.length === 0) {
           app.basketSide = sig;
           openAlgoPosition(app.activeSymbol, sig, bal, 0);
-        } else if (app.basketSide === sig && Math.random() < 0.42) {
+        } else if (app.basketSide === sig && Math.random() < 0.35) {
           openAlgoPosition(app.activeSymbol, sig, bal, app.positions.length);
         }
       }
@@ -1874,15 +1965,15 @@
     const s = SYMBOLS[sym];
     const lotMode = document.getElementById("inLotSizing").value;
     const lot = lotMode === "AUTO"
-      ? Math.min(5.0, Math.max(0.01, +((bal / 8000) * (1 + idx * 0.25)).toFixed(2)))
-      : parseFloat(lotMode);
+      ? 0.01
+      : parseFloat(lotMode) || 0.01;
     const pipUnit = s.dec === 5 ? 0.0001 : s.step;
     const sl = side === "BUY" ? +(s.price - 35 * pipUnit).toFixed(s.dec) : +(s.price + 35 * pipUnit).toFixed(s.dec);
     const tp = side === "BUY" ? +(s.price + 75 * pipUnit).toFixed(s.dec) : +(s.price - 75 * pipUnit).toFixed(s.dec);
 
     const orderObj = { id: Date.now() + Math.random(), symbol: sym, side, lot, entry: s.price, sl, tp, pnl: 0, time: new Date().toLocaleTimeString() };
     app.positions.push(orderObj);
-    dispatchBridgePayload({ action: "OPEN_ORDER", source: "AI_BOT", botMode: app.botMode, order: orderObj, symbol: sym, side, lot, entry: s.price, sl, tp });
+    dispatchBridgePayload({ action: "OPEN_ORDER", symbol: sym, side, lot, entry: s.price, sl, tp, reason: "AI_BOT_" + app.botMode });
   }
 
   function updateAllUI() {
@@ -1935,14 +2026,14 @@
       pWrap.innerHTML = `<div class="glass-card" style="padding:18px;text-align:center;font-size:0.8rem;color:var(--text-muted);">No open orders.</div>`;
     } else {
       pWrap.innerHTML = app.positions.map(p => {
-        const s = SYMBOLS[p.symbol];
+        const s = SYMBOLS[p.symbol] || SYMBOLS.XAUUSD;
         const cls = p.pnl >= 0 ? "text-emerald" : "text-crimson";
         const sCls = p.side === "BUY" ? "text-emerald" : "text-crimson";
         return `
           <div class="glass-card order-card">
             <div>
-              <div style="font-weight:800;font-size:0.86rem;">${p.symbol} <span class="${sCls}">${p.side} ${p.lot.toFixed(2)}</span></div>
-              <div class="mono" style="font-size:0.7rem;color:var(--text-secondary);">${p.entry.toFixed(s.dec)} → ${s.price.toFixed(s.dec)} | SL:${p.sl} TP:${p.tp}</div>
+              <div style="font-weight:800;font-size:0.86rem;">${p.symbol} <span class="${sCls}">${p.side} ${Number(p.lot).toFixed(2)}</span></div>
+              <div class="mono" style="font-size:0.7rem;color:var(--text-secondary);">${Number(p.entry).toFixed(s.dec)} → ${s.price.toFixed(s.dec)} | SL:${p.sl} TP:${p.tp}</div>
             </div>
             <div class="mono ${cls}" style="font-weight:800;font-size:0.95rem;">${p.pnl >= 0 ? "+" : "-"}$${Math.abs(p.pnl).toFixed(2)}</div>
           </div>
@@ -2202,7 +2293,7 @@
       ctx.strokeStyle = p.side === "BUY" ? "#00e676" : "#ff3b5c";
       ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(0, ey); ctx.lineTo(w - 58, ey); ctx.stroke();
-      if (app.showTPSL) {
+      if (app.showTPSL && p.sl && p.tp) {
         ctx.strokeStyle = "#ffb300";
         ctx.beginPath(); ctx.moveTo(0, toY(p.sl)); ctx.lineTo(w - 58, toY(p.sl)); ctx.stroke();
         ctx.strokeStyle = "#00f0ff";
@@ -2242,6 +2333,7 @@
   setInterval(marketTick, 1000);
   setInterval(checkAndMoveReleasedNews, 1000);
   setInterval(syncTwelveDataNow, 30000);
+  setInterval(syncBrokerAccountFromServer, 10000);
   window.addEventListener("resize", drawMT5Chart);
 </script>
 </body>
