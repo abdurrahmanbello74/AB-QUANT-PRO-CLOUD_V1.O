@@ -93,7 +93,7 @@
     .text-cyan { color: var(--cyan) !important; }
     .text-amber { color: var(--amber) !important; }
 
-    /* AUTH SCREEN */
+    /* AUTH & PIN SCREEN */
     .auth-wrapper {
       min-height: 100vh;
       display: flex;
@@ -178,6 +178,13 @@
 
     .form-input:focus, .form-select:focus {
       border-color: var(--cyan);
+    }
+
+    .pin-input {
+      text-align: center;
+      letter-spacing: 0.45em;
+      font-size: 1.25rem;
+      font-weight: 800;
     }
 
     .auth-error {
@@ -562,7 +569,7 @@
 <div class="ambient-bg"></div>
 <div class="toast-box" id="toastBox"></div>
 
-<!-- 1. PERSISTENT SECURE AUTHENTICATION -->
+<!-- 1. AUTH & DAILY PIN LOCK SCREEN -->
 <section class="auth-wrapper" id="authScreen">
   <div class="glass-card auth-box">
     <div class="brand-row">
@@ -577,44 +584,66 @@
       </div>
     </div>
 
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="tabSignIn" onclick="toggleAuthForm('login')" data-i18n="loginTab">Sign In</button>
-      <button class="auth-tab" id="tabCreateAcct" onclick="toggleAuthForm('register')" data-i18n="registerTab">Create Account</button>
+    <!-- Daily PIN Unlock Box (shown when PIN is already set) -->
+    <div id="pinLockBox" class="hidden">
+      <div style="font-size:0.84rem;font-weight:700;margin-bottom:6px;" id="pinWelcomeText">Welcome back</div>
+      <div style="font-size:0.74rem;color:var(--text-secondary);margin-bottom:12px;">Enter your daily access PIN to open your terminal.</div>
+      <div id="pinErrorBox" class="auth-error hidden"></div>
+      <form onsubmit="submitPinUnlock(event)">
+        <div class="form-group">
+          <label class="form-label">Daily PIN</label>
+          <input type="password" inputmode="numeric" maxlength="8" class="form-input mono pin-input" id="inPinCode" placeholder="••••" required />
+        </div>
+        <button type="submit" class="btn btn-cyan" style="margin-bottom:8px;">Unlock With PIN</button>
+        <button type="button" class="btn btn-outline" onclick="switchToFullLogin()">Use Email & Password Instead</button>
+      </form>
     </div>
 
-    <div id="authErrorBox" class="auth-error hidden"></div>
+    <!-- Full Sign In / Register Box -->
+    <div id="fullAuthBox">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabSignIn" onclick="toggleAuthForm('login')" data-i18n="loginTab">Sign In</button>
+        <button class="auth-tab" id="tabCreateAcct" onclick="toggleAuthForm('register')" data-i18n="registerTab">Create Account</button>
+      </div>
 
-    <form id="formLogin" onsubmit="submitLogin(event)">
-      <div class="form-group">
-        <label class="form-label" data-i18n="emailLabel">Email Address</label>
-        <input type="email" class="form-input" id="inEmail" placeholder="name@example.com" required />
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="passLabel">Password</label>
-        <input type="password" class="form-input" id="inPass" placeholder="Enter your exact password" required />
-      </div>
-      <button type="submit" class="btn btn-cyan" data-i18n="loginBtn">Verify & Open Terminal</button>
-    </form>
+      <div id="authErrorBox" class="auth-error hidden"></div>
 
-    <form id="formRegister" class="hidden" onsubmit="submitRegister(event)">
-      <div class="form-group">
-        <label class="form-label" data-i18n="fullNameLabel">Full Name</label>
-        <input type="text" class="form-input" id="regFullName" placeholder="Abdurrahman Bello" required />
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="emailLabel">Email Address</label>
-        <input type="email" class="form-input" id="regEmailAddr" placeholder="name@example.com" required />
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="passLabel">Create Password (Min 6 characters)</label>
-        <input type="password" class="form-input" id="regPassword" minlength="6" placeholder="Create secure password" required />
-      </div>
-      <div class="form-group">
-        <label class="form-label" data-i18n="confirmPassLabel">Confirm Password</label>
-        <input type="password" class="form-input" id="regPassword2" minlength="6" placeholder="Repeat password" required />
-      </div>
-      <button type="submit" class="btn btn-emerald" data-i18n="registerBtn">Create & Save Account</button>
-    </form>
+      <form id="formLogin" onsubmit="submitLogin(event)">
+        <div class="form-group">
+          <label class="form-label" data-i18n="emailLabel">Email Address</label>
+          <input type="email" class="form-input" id="inEmail" placeholder="name@example.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="passLabel">Password</label>
+          <input type="password" class="form-input" id="inPass" placeholder="Enter your exact password" required />
+        </div>
+        <button type="submit" class="btn btn-cyan" data-i18n="loginBtn">Verify & Open Terminal</button>
+      </form>
+
+      <form id="formRegister" class="hidden" onsubmit="submitRegister(event)">
+        <div class="form-group">
+          <label class="form-label" data-i18n="fullNameLabel">Full Name</label>
+          <input type="text" class="form-input" id="regFullName" placeholder="Abdurrahman Bello" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="emailLabel">Email Address</label>
+          <input type="email" class="form-input" id="regEmailAddr" placeholder="name@example.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="passLabel">Create Password (Min 6 characters)</label>
+          <input type="password" class="form-input" id="regPassword" minlength="6" placeholder="Create secure password" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="confirmPassLabel">Confirm Password</label>
+          <input type="password" class="form-input" id="regPassword2" minlength="6" placeholder="Repeat password" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Daily Login PIN (4-8 digits)</label>
+          <input type="password" inputmode="numeric" minlength="4" maxlength="8" class="form-input mono" id="regPin" placeholder="e.g. 1234" required />
+        </div>
+        <button type="submit" class="btn btn-emerald" data-i18n="registerBtn">Create & Save Account</button>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -649,7 +678,7 @@
       <div class="drawer-user">
         <div style="font-weight:800;font-size:0.98rem;" id="drawerUserName">Trader</div>
         <div style="font-size:0.74rem;color:var(--text-secondary);" id="drawerUserEmail">trader@abquant.io</div>
-        <div class="mono" style="font-size:0.68rem;color:var(--cyan);margin-top:4px;" id="drawerMt5Badge">MT5: Disconnected</div>
+        <div class="mono" style="font-size:0.68rem;color:var(--cyan);margin-top:4px;" id="drawerMt5Badge">Broker: Disconnected</div>
       </div>
 
       <button class="drawer-item" onclick="goPage('Quotes')">
@@ -674,7 +703,7 @@
       </button>
       <button class="drawer-item" onclick="goPage('Bridge')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-        <span data-i18n="navBridge">MT5 / Exness / Headway Bridge</span>
+        <span data-i18n="navBridge">Connect with Broker</span>
       </button>
       <button class="drawer-item" onclick="goPage('Settings')">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -682,7 +711,10 @@
       </button>
     </div>
 
-    <button class="btn btn-crimson" onclick="signOutAccount()" data-i18n="logoutBtn">Sign Out</button>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn btn-outline" onclick="lockWithPinNow()">Lock With PIN</button>
+      <button class="btn btn-crimson" onclick="signOutAccount()" data-i18n="logoutBtn">Sign Out</button>
+    </div>
   </aside>
 
   <main class="main-wrap">
@@ -729,11 +761,11 @@
           </div>
           <div class="param-cell">
             <label>Stop Loss (Pips)</label>
-            <input type="number" id="chartSLPips" value="35" min="5" />
+            <input type="number" id="chartSLPips" value="35" min="0" />
           </div>
           <div class="param-cell">
             <label>Take Profit (Pips)</label>
-            <input type="number" id="chartTPPips" value="75" min="5" />
+            <input type="number" id="chartTPPips" value="75" min="0" />
           </div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
@@ -769,6 +801,19 @@
         </div>
       </div>
 
+      <!-- DEMO Deposit & Withdraw Controls -->
+      <div class="glass-card" id="demoFundsBox" style="padding:13px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:0.86rem;">DEMO Funds (Deposit / Withdraw Any Amount)</strong>
+          <span class="mono text-amber" style="font-size:0.7rem;" id="demoFundsBadge">DEMO MODE</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="number" id="inDemoFundsAmt" class="form-input mono" placeholder="Amount e.g. 250" min="0.01" step="any" style="flex:1;" />
+          <button class="btn btn-emerald" style="width:auto;padding:11px 14px;" onclick="depositDemoFunds()">Deposit</button>
+          <button class="btn btn-outline" style="width:auto;padding:11px 14px;" onclick="withdrawDemoFunds()">Withdraw</button>
+        </div>
+      </div>
+
       <div class="glass-card" style="padding:13px;margin-bottom:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <strong style="font-size:0.88rem;" data-i18n="engineTitle">AI Algorithmic Execution</strong>
@@ -792,12 +837,12 @@
 
         <div class="param-grid">
           <div class="param-cell">
-            <label data-i18n="profitTargetLbl">Auto-Stop Profit ($)</label>
-            <input type="number" id="inProfitTarget" value="30" min="1" />
+            <label>Target Profit ($) — Optional</label>
+            <input type="number" id="inProfitTarget" placeholder="No target (optional)" min="0" step="any" />
           </div>
           <div class="param-cell">
-            <label data-i18n="maxLossLbl">Max Drawdown ($)</label>
-            <input type="number" id="inMaxLoss" value="60" min="1" />
+            <label>Max Drawdown ($) — Optional</label>
+            <input type="number" id="inMaxLoss" placeholder="No limit (optional)" min="0" step="any" />
           </div>
           <div class="param-cell">
             <label data-i18n="maxOrdersLbl">Max Basket Orders</label>
@@ -904,29 +949,29 @@
       </div>
     </section>
 
-    <!-- PAGE 6: MT5 / EXNESS / HEADWAY BRIDGE -->
+    <!-- PAGE 6: CONNECT WITH BROKER -->
     <section id="pageBridge" class="page-sec hidden">
       <div class="glass-card" style="padding:15px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong data-i18n="mt5BridgeTitle">MT5 / Exness / Headway Bridge</strong>
+          <strong data-i18n="mt5BridgeTitle">Connect with Broker</strong>
           <span class="mono" style="font-size:0.72rem;" id="bridgeStatusText">DISCONNECTED</span>
         </div>
 
         <div class="form-group">
           <label class="form-label">Broker</label>
           <select class="form-select" id="brBrokerSelect" onchange="handleBrokerSelection()">
+            <option value="Exness" selected>Exness</option>
             <option value="Headway">Headway</option>
-            <option value="Exness" selected>Exness Technologies Ltd</option>
-            <option value="JustMarkets">JustMarkets Global</option>
+            <option value="JustMarkets">JustMarkets</option>
             <option value="ICMarkets">IC Markets</option>
-            <option value="Deriv">Deriv MT5</option>
-            <option value="CUSTOM">Custom / Type Broker Name...</option>
+            <option value="Deriv">Deriv</option>
+            <option value="CUSTOM">Other / Type Broker Name...</option>
           </select>
         </div>
 
         <div class="form-group hidden" id="customBrokerWrap">
-          <label class="form-label">Type Custom Broker Name</label>
-          <input type="text" class="form-input" id="brCustomBroker" placeholder="e.g. Headway, FBS, Octa..." oninput="saveUserVault()" />
+          <label class="form-label">Type Broker Name</label>
+          <input type="text" class="form-input" id="brCustomBroker" placeholder="e.g. Exness, Headway, FBS..." oninput="saveUserVault()" />
         </div>
 
         <div class="form-group">
@@ -940,26 +985,26 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">MT5 Password</label>
-          <input type="password" class="form-input" id="brPass" placeholder="••••••••" />
+          <label class="form-label">MetaApi Account ID (For Live Broker Sync)</label>
+          <input type="text" class="form-input mono" id="brAccountId" placeholder="Optional: MetaApi Account ID" />
         </div>
 
         <div class="form-group">
-          <label class="form-label">Execution Bridge Webhook URL (HTTPS)</label>
-          <input type="url" class="form-input mono" id="brEndpoint" placeholder="https://your-bridge-server.com/webhook/order" />
+          <label class="form-label">Broker / MetaApi Endpoint URL (HTTPS)</label>
+          <input type="url" class="form-input mono" id="brEndpoint" placeholder="https://mt-client-api-v1.london.agiliumtrade.ai" />
         </div>
 
         <div class="form-group">
-          <label class="form-label">MetaApi / Bridge Auth Token</label>
-          <input type="password" class="form-input mono" id="brToken" placeholder="Paste API / Bridge Bearer Token" />
+          <label class="form-label">Auth / MetaApi Token</label>
+          <input type="password" class="form-input mono" id="brToken" placeholder="Paste API / Bridge Token" />
         </div>
 
         <div class="mono" style="font-size:0.68rem;color:var(--text-secondary);margin-bottom:10px;" id="bridgeExecLog">
-          Bridge Queue: Ready (No remote endpoint set yet)
+          Broker Link: Ready (Connect with Broker to sync account)
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button class="btn btn-emerald" onclick="saveAndConnectMT5()" data-i18n="connectMt5Btn">Connect MT5</button>
+          <button class="btn btn-emerald" onclick="saveAndConnectMT5()" data-i18n="connectMt5Btn">Connect with Broker</button>
           <button class="btn btn-outline" onclick="disconnectMT5()" data-i18n="disconnectMt5Btn">Disconnect</button>
         </div>
       </div>
@@ -969,6 +1014,15 @@
     <section id="pageSettings" class="page-sec hidden">
       <div class="glass-card" style="padding:15px;display:flex;flex-direction:column;gap:14px;">
         <strong style="font-size:0.95rem;" data-i18n="navSettings">App Settings</strong>
+
+        <div class="form-group" style="margin:0;">
+          <label class="form-label">Daily Login PIN (4-8 digits)</label>
+          <div style="display:flex;gap:8px;">
+            <input type="password" inputmode="numeric" minlength="4" maxlength="8" class="form-input mono" id="setDailyPin" placeholder="Set or change PIN" />
+            <button class="btn btn-emerald" style="width:auto;padding:0 14px;" onclick="updateDailyPin()">Save PIN</button>
+          </div>
+          <div class="mono" style="font-size:0.68rem;color:var(--text-secondary);margin-top:4px;" id="dailyPinStatus">PIN protection active for daily login</div>
+        </div>
 
         <div class="form-group" style="margin:0;">
           <label class="form-label" data-i18n="twelveApiLbl">TwelveData Market API Key</label>
@@ -1005,7 +1059,7 @@
         </div>
 
         <div class="form-group" style="margin:0;">
-          <label class="form-label" data-i18n="demoResetBalLbl">Reset Demo Balance</label>
+          <label class="form-label" data-i18n="demoResetBalLbl">Quick Reset Demo Balance</label>
           <div style="display:flex;gap:8px;">
             <select class="form-select" id="setDemoAmt">
               <option value="100">$100.00</option>
@@ -1071,15 +1125,13 @@
       navTrade: "Trade & AI Engine",
       navHistory: "Order History",
       navNews: "Economic News & Signals",
-      navBridge: "MT5 / Exness / Headway Bridge",
+      navBridge: "Connect with Broker",
       navSettings: "App Settings",
       logoutBtn: "Sign Out",
       tapSymbolHint: "Tap any pair to open Full-Screen Chart",
       balanceLabel: "Balance:",
       equityLabel: "Equity:",
       engineTitle: "AI Algorithmic Execution",
-      profitTargetLbl: "Auto-Stop Profit ($)",
-      maxLossLbl: "Max Drawdown ($)",
       maxOrdersLbl: "Max Basket Orders",
       lotModeLbl: "Lot Sizing",
       startBotBtn: "Start AI Bot",
@@ -1088,14 +1140,14 @@
       clearHistBtn: "Clear",
       newsTitle: "Economic News & AI Scanner",
       armNewsBtn: "Arm News Sniper",
-      mt5BridgeTitle: "MT5 / Exness / Headway Bridge",
-      connectMt5Btn: "Connect MT5",
+      mt5BridgeTitle: "Connect with Broker",
+      connectMt5Btn: "Connect with Broker",
       disconnectMt5Btn: "Disconnect",
       twelveApiLbl: "TwelveData Market API Key",
       themeLabel: "Appearance Theme (Dark / Morning)",
       langLabel: "App Language (English / Hausa)",
       pullbackPctLbl: "Peak Profit Pullback Lock (%)",
-      demoResetBalLbl: "Reset Demo Balance",
+      demoResetBalLbl: "Quick Reset Demo Balance",
       tabQuotes: "Quotes",
       tabChart: "Chart",
       tabTrade: "Trade",
@@ -1116,15 +1168,13 @@
       navTrade: "Ciniki & Injin AI",
       navHistory: "Tarihin Odairi (History)",
       navNews: "Labaran Kasuwa & Signals",
-      navBridge: "Hada MT5 / Exness / Headway",
+      navBridge: "Hada Da Broker",
       navSettings: "Saitunan Manhaja (Settings)",
       logoutBtn: "Fita Daga Asusu",
       tapSymbolHint: "Danna kowace kasuwa domin bude babban Chart",
       balanceLabel: "Uwar Kudi (Balance):",
       equityLabel: "Jimillar Kudi (Equity):",
       engineTitle: "Injin Ciniki na AI",
-      profitTargetLbl: "Adadin Riba ($)",
-      maxLossLbl: "Iyakar Asara ($)",
       maxOrdersLbl: "Yawan Oda a Lokaci",
       lotModeLbl: "Girman Lot",
       startBotBtn: "Fara Ciniki (Start)",
@@ -1133,8 +1183,8 @@
       clearHistBtn: "Goge",
       newsTitle: "Labaran Kasuwa & Binciken AI",
       armNewsBtn: "Shirya News Sniper",
-      mt5BridgeTitle: "Hada Asusun MT5 / Exness / Headway",
-      connectMt5Btn: "Hada MT5",
+      mt5BridgeTitle: "Hada Da Broker",
+      connectMt5Btn: "Hada Da Broker",
       disconnectMt5Btn: "Cire Hadi",
       twelveApiLbl: "Makullin API na TwelveData",
       themeLabel: "Yanayin Haske (Dark / Morning)",
@@ -1148,8 +1198,8 @@
     }
   };
 
-  const VAULT_USERS_KEY = "abquant_users_v2";
-  const VAULT_SESSION_KEY = "abquant_active_session_v2";
+  const VAULT_USERS_KEY = "abquant_users_v3";
+  const VAULT_SESSION_KEY = "abquant_active_session_v3";
 
   function todayStr() {
     const d = new Date();
@@ -1162,40 +1212,13 @@
   function defaultNewsItems() {
     const d = todayStr();
     return [
-      {
-        id: "nw_1",
-        title: "US Non-Farm Payrolls (NFP)",
-        pair: "XAUUSD",
-        date: d,
-        time: "13:30",
-        impact: "HIGH",
-        bias: "BUY",
-        note: "Strong jobs miss or softer wages can push XAUUSD higher; wait for post-release candle."
-      },
-      {
-        id: "nw_2",
-        title: "US CPI Inflation Report",
-        pair: "XAUUSD",
-        date: d,
-        time: "14:30",
-        impact: "HIGH",
-        bias: "BUY",
-        note: "High spike risk on release; confirm breakout direction before scaling."
-      },
-      {
-        id: "nw_3",
-        title: "ECB Interest Rate Decision",
-        pair: "EURUSD",
-        date: d,
-        time: "18:15",
-        impact: "HIGH",
-        bias: "SELL",
-        note: "Watch rate statement and press conference liquidity sweeps."
-      }
+      { id: "nw_1", title: "US Non-Farm Payrolls (NFP)", pair: "XAUUSD", date: d, time: "13:30", impact: "HIGH", bias: "BUY", note: "Watch post-release candle structure before scaling." },
+      { id: "nw_2", title: "US CPI Inflation Report", pair: "XAUUSD", date: d, time: "14:30", impact: "HIGH", bias: "BUY", note: "High spike risk on release; confirm breakout direction." },
+      { id: "nw_3", title: "ECB Interest Rate Decision", pair: "EURUSD", date: d, time: "18:15", impact: "HIGH", bias: "SELL", note: "Watch rate statement and liquidity sweeps." }
     ];
   }
 
-  async function hashPassword(plain) {
+  async function sha256Hex(plain) {
     const enc = new TextEncoder().encode(plain + "::ABQ_SALT_2026");
     const buf = await crypto.subtle.digest("SHA-256", enc);
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -1215,8 +1238,11 @@
     accountMode: "DEMO",
     demoBalance: 1000.00,
     demoStart: 1000.00,
-    liveBalance: 500.00,
-    liveStart: 500.00,
+    liveBalance: 0.00,
+    liveEquity: null,
+    liveMargin: null,
+    liveFreeMargin: null,
+    liveStart: 0.00,
     activeSymbol: "XAUUSD",
     timeframe: "M1",
     chartType: "CANDLES",
@@ -1234,13 +1260,14 @@
     lang: "en",
     twelveApiKey: "",
     twelveConnected: false,
-    mt5: {
+    broker: {
       connected: false,
       brokerSelect: "Exness",
       customBroker: "",
-      broker: "Exness",
+      name: "Exness",
       server: "Exness-MT5Real14",
       login: "",
+      accountId: "",
       endpoint: "",
       token: ""
     }
@@ -1270,10 +1297,79 @@
       theme: app.theme,
       lang: app.lang,
       twelveApiKey: app.twelveApiKey,
-      mt5: app.mt5,
+      broker: app.broker,
       pullback: document.getElementById("setPullbackPct").value
     };
     saveAllUsers(users);
+  }
+
+  /* =========================
+     AUTH & DAILY PIN FLOW
+  ========================= */
+  function showPinLockForUser(record) {
+    app.pendingUserEmail = record.email;
+    document.getElementById("pinWelcomeText").textContent = `${record.name} (${record.email})`;
+    document.getElementById("pinErrorBox").classList.add("hidden");
+    document.getElementById("inPinCode").value = "";
+    document.getElementById("pinLockBox").classList.remove("hidden");
+    document.getElementById("fullAuthBox").classList.add("hidden");
+  }
+
+  function switchToFullLogin() {
+    document.getElementById("pinLockBox").classList.add("hidden");
+    document.getElementById("fullAuthBox").classList.remove("hidden");
+    toggleAuthForm("login");
+  }
+
+  async function submitPinUnlock(e) {
+    e.preventDefault();
+    const pin = document.getElementById("inPinCode").value.trim();
+    const users = loadAllUsers();
+    const record = users[app.pendingUserEmail];
+    if (!record || !record.pinHash) {
+      switchToFullLogin();
+      return;
+    }
+    const attempt = await sha256Hex("PIN::" + pin);
+    if (attempt !== record.pinHash) {
+      const err = document.getElementById("pinErrorBox");
+      err.textContent = "Wrong PIN. Try again or sign in with email & password.";
+      err.classList.remove("hidden");
+      return;
+    }
+    localStorage.setItem(VAULT_SESSION_KEY, record.email);
+    hydrateUserSession(record);
+    toast("Unlocked with PIN.");
+  }
+
+  function lockWithPinNow() {
+    saveUserVault();
+    app.botRunning = false;
+    closeDrawer();
+    const users = loadAllUsers();
+    const record = users[app.currentUserEmail];
+    document.getElementById("workspace").classList.add("hidden");
+    document.getElementById("authScreen").classList.remove("hidden");
+    if (record && record.pinHash) {
+      showPinLockForUser(record);
+    } else {
+      switchToFullLogin();
+    }
+  }
+
+  async function updateDailyPin() {
+    const newPin = document.getElementById("setDailyPin").value.trim();
+    if (!/^\d{4,8}$/.test(newPin)) {
+      toast("PIN must be 4 to 8 digits.");
+      return;
+    }
+    const users = loadAllUsers();
+    if (!users[app.currentUserEmail]) return;
+    users[app.currentUserEmail].pinHash = await sha256Hex("PIN::" + newPin);
+    saveAllUsers(users);
+    document.getElementById("setDailyPin").value = "";
+    document.getElementById("dailyPinStatus").textContent = "Daily PIN updated & saved.";
+    toast("Daily PIN saved.");
   }
 
   function toggleAuthForm(mode) {
@@ -1296,35 +1392,42 @@
     const email = document.getElementById("regEmailAddr").value.trim().toLowerCase();
     const p1 = document.getElementById("regPassword").value;
     const p2 = document.getElementById("regPassword2").value;
+    const pin = document.getElementById("regPin").value.trim();
 
     if (p1 !== p2) { showAuthError("Passwords do not match."); return; }
+    if (!/^\d{4,8}$/.test(pin)) { showAuthError("PIN must be 4 to 8 digits."); return; }
+
     const users = loadAllUsers();
     if (users[email]) { showAuthError("Account already exists. Please Sign In."); return; }
 
-    const passHash = await hashPassword(p1);
+    const passHash = await sha256Hex(p1);
+    const pinHash = await sha256Hex("PIN::" + pin);
+
     users[email] = {
       name,
       email,
       passHash,
+      pinHash,
       data: {
         accountMode: "DEMO",
         demoBalance: 1000.00,
         demoStart: 1000.00,
-        liveBalance: 500.00,
-        liveStart: 500.00,
+        liveBalance: 0.00,
+        liveStart: 0.00,
         history: [],
         upcomingNews: defaultNewsItems(),
         newsHistory: [],
         theme: "dark",
         lang: "en",
         twelveApiKey: "",
-        mt5: {
+        broker: {
           connected: false,
           brokerSelect: "Exness",
           customBroker: "",
-          broker: "Exness",
+          name: "Exness",
           server: "Exness-MT5Real14",
           login: "",
+          accountId: "",
           endpoint: "",
           token: ""
         }
@@ -1333,7 +1436,7 @@
     saveAllUsers(users);
     localStorage.setItem(VAULT_SESSION_KEY, email);
     hydrateUserSession(users[email]);
-    toast("Account created and saved.");
+    toast("Account & daily PIN saved.");
   }
 
   async function submitLogin(e) {
@@ -1343,7 +1446,7 @@
     const users = loadAllUsers();
     const record = users[email];
     if (!record) { showAuthError("Account not found. Create Account first."); return; }
-    const attemptHash = await hashPassword(pass);
+    const attemptHash = await sha256Hex(pass);
     if (attemptHash !== record.passHash) { showAuthError("Invalid password."); return; }
     localStorage.setItem(VAULT_SESSION_KEY, email);
     hydrateUserSession(record);
@@ -1356,7 +1459,7 @@
     app.accountMode = d.accountMode || "DEMO";
     app.demoBalance = d.demoBalance ?? 1000.00;
     app.demoStart = d.demoStart ?? app.demoBalance;
-    app.liveBalance = d.liveBalance ?? 500.00;
+    app.liveBalance = d.liveBalance ?? 0.00;
     app.liveStart = d.liveStart ?? app.liveBalance;
     app.history = d.history || [];
     app.upcomingNews = Array.isArray(d.upcomingNews) ? d.upcomingNews : defaultNewsItems();
@@ -1364,16 +1467,17 @@
     app.theme = d.theme || "dark";
     app.lang = d.lang || "en";
     app.twelveApiKey = d.twelveApiKey || "";
-    app.mt5 = Object.assign({
+    app.broker = Object.assign({
       connected: false,
       brokerSelect: "Exness",
       customBroker: "",
-      broker: "Exness",
+      name: "Exness",
       server: "Exness-MT5Real14",
       login: "",
+      accountId: "",
       endpoint: "",
       token: ""
-    }, d.mt5 || {});
+    }, d.broker || {});
 
     document.getElementById("drawerUserName").textContent = record.name;
     document.getElementById("drawerUserEmail").textContent = record.email;
@@ -1381,13 +1485,14 @@
     document.getElementById("customNewsDate").value = todayStr();
     if (d.pullback) document.getElementById("setPullbackPct").value = d.pullback;
 
-    document.getElementById("brBrokerSelect").value = app.mt5.brokerSelect || "Exness";
-    document.getElementById("brCustomBroker").value = app.mt5.customBroker || "";
-    document.getElementById("customBrokerWrap").classList.toggle("hidden", (app.mt5.brokerSelect !== "CUSTOM"));
-    document.getElementById("brServer").value = app.mt5.server || "Exness-MT5Real14";
-    document.getElementById("brLogin").value = app.mt5.login || "";
-    document.getElementById("brEndpoint").value = app.mt5.endpoint || "";
-    document.getElementById("brToken").value = app.mt5.token || "";
+    document.getElementById("brBrokerSelect").value = app.broker.brokerSelect || "Exness";
+    document.getElementById("brCustomBroker").value = app.broker.customBroker || "";
+    document.getElementById("customBrokerWrap").classList.toggle("hidden", (app.broker.brokerSelect !== "CUSTOM"));
+    document.getElementById("brServer").value = app.broker.server || "Exness-MT5Real14";
+    document.getElementById("brLogin").value = app.broker.login || "";
+    document.getElementById("brAccountId").value = app.broker.accountId || "";
+    document.getElementById("brEndpoint").value = app.broker.endpoint || "";
+    document.getElementById("brToken").value = app.broker.token || "";
 
     setTheme(app.theme, false);
     setAppLang(app.lang, false);
@@ -1400,7 +1505,7 @@
     renderHistory();
     checkAndMoveReleasedNews();
     syncTwelveDataNow();
-    syncBrokerAccountFromServer();
+    syncBrokerAccountFromAPI();
   }
 
   function signOutAccount() {
@@ -1410,11 +1515,12 @@
     closeDrawer();
     document.getElementById("workspace").classList.add("hidden");
     document.getElementById("authScreen").classList.remove("hidden");
+    switchToFullLogin();
     document.getElementById("inPass").value = "";
   }
 
   /* =========================
-     TWELVEDATA LIVE FEED SYNC
+     TWELVEDATA HISTORICAL + LIVE FEED
   ========================= */
   const SYMBOLS = {
     XAUUSD: { tdSym: "XAU/USD", desc: "Gold vs US Dollar", price: 3549.40, step: 0.42, spread: 14, dec: 2, candles: [] },
@@ -1423,6 +1529,11 @@
     BTCUSD: { tdSym: "BTC/USD", desc: "Bitcoin vs US Dollar", price: 96650.00, step: 42.0, spread: 24, dec: 2, candles: [] },
     US30:   { tdSym: "DJI",     desc: "Wall Street 30 Index", price: 44120.00, step: 15.0, spread: 18, dec: 2, candles: [] }
   };
+
+  function tfToTwelveInterval(tf) {
+    const map = { M1: "1min", M5: "5min", M15: "15min", H1: "1h", H4: "4h" };
+    return map[tf] || "1min";
+  }
 
   function saveTwelveApiKey() {
     app.twelveApiKey = document.getElementById("setTwelveApiKey").value.trim();
@@ -1436,14 +1547,15 @@
     const stEl = document.getElementById("twelveApiStatus");
     if (!key) {
       app.twelveConnected = false;
-      badge.textContent = "SIM ENGINE";
-      stEl.textContent = "Status: Enter TwelveData API key & tap Sync";
+      badge.textContent = "FEED ENGINE";
+      stEl.textContent = "Status: Enter TwelveData API key for live/historical candles";
       return;
     }
+
     try {
       const pairs = Object.values(SYMBOLS).map(s => s.tdSym).join(",");
-      const url = `https://api.twelvedata.com/price?symbol=${encodeURIComponent(pairs)}&apikey=${encodeURIComponent(key)}`;
-      const res = await fetch(url);
+      const pxUrl = `https://api.twelvedata.com/price?symbol=${encodeURIComponent(pairs)}&apikey=${encodeURIComponent(key)}`;
+      const res = await fetch(pxUrl);
       const data = await res.json();
 
       let updated = 0;
@@ -1463,24 +1575,44 @@
         }
       });
 
+      // Load real historical candles for active symbol & timeframe
+      const activeObj = SYMBOLS[app.activeSymbol];
+      const interval = tfToTwelveInterval(app.timeframe);
+      const tsUrl = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(activeObj.tdSym)}&interval=${interval}&outputsize=55&apikey=${encodeURIComponent(key)}`;
+      const tsRes = await fetch(tsUrl);
+      const tsData = await tsRes.json();
+
+      if (Array.isArray(tsData.values) && tsData.values.length > 5) {
+        const parsed = tsData.values.slice().reverse().map(v => ({
+          o: +parseFloat(v.open).toFixed(activeObj.dec),
+          h: +parseFloat(v.high).toFixed(activeObj.dec),
+          l: +parseFloat(v.low).toFixed(activeObj.dec),
+          c: +parseFloat(v.close).toFixed(activeObj.dec)
+        })).filter(c => !isNaN(c.o) && !isNaN(c.c));
+
+        if (parsed.length > 5) {
+          activeObj.candles = parsed;
+          activeObj.price = parsed[parsed.length - 1].c;
+        }
+      }
+
       if (updated > 0) {
         app.twelveConnected = true;
         badge.textContent = `TWELVEDATA (${updated} LIVE)`;
         badge.className = "pill-btn active-live mono";
-        stEl.textContent = `Status: Synced ${updated} pairs via TwelveData`;
-        toast(`Synced ${updated} live market prices from TwelveData.`);
+        stEl.textContent = `Status: Synced ${updated} pairs + ${app.timeframe} chart candles`;
       } else {
         app.twelveConnected = false;
-        badge.textContent = "TEST / ENGINE";
+        badge.textContent = "FEED ENGINE";
         badge.className = "pill-btn active-demo mono";
-        stEl.textContent = "Status: Key returned sandbox/plan message; tick engine active";
+        stEl.textContent = "Status: Key limit/plan message; chart & tick engine running";
       }
       updateAllUI();
       drawMT5Chart();
     } catch {
       app.twelveConnected = false;
-      badge.textContent = "ENGINE ACTIVE";
-      stEl.textContent = "Status: Network/CORS fallback to local market engine";
+      badge.textContent = "FEED ENGINE";
+      stEl.textContent = "Status: Network/CORS fallback active";
     }
   }
 
@@ -1521,8 +1653,11 @@
       if (el) el.classList.toggle("active", b === page);
     });
     document.getElementById("topViewTitle").textContent = page === "Chart" ? `${app.activeSymbol} (${app.timeframe})` : page;
-    if (page === "Chart") drawMT5Chart();
-    if (page === "Trade") syncBrokerAccountFromServer();
+    if (page === "Chart") {
+      syncTwelveDataNow();
+      drawMT5Chart();
+    }
+    if (page === "Trade") syncBrokerAccountFromAPI();
     if (page === "News") {
       checkAndMoveReleasedNews();
       renderNewsDesk();
@@ -1554,9 +1689,50 @@
     app.accountMode = mode;
     document.getElementById("pillDemo").className = "pill-btn" + (mode === "DEMO" ? " active-demo" : "");
     document.getElementById("pillLive").className = "pill-btn" + (mode === "LIVE" ? " active-live" : "");
+    document.getElementById("demoFundsBox").classList.toggle("hidden", mode !== "DEMO");
     if (persist) saveUserVault();
     updateAllUI();
-    syncBrokerAccountFromServer();
+    syncBrokerAccountFromAPI();
+  }
+
+  function depositDemoFunds() {
+    if (app.accountMode !== "DEMO") {
+      toast("Switch to DEMO mode to deposit demo funds.");
+      return;
+    }
+    const amt = parseFloat(document.getElementById("inDemoFundsAmt").value);
+    if (isNaN(amt) || amt <= 0) {
+      toast("Enter a valid amount to deposit.");
+      return;
+    }
+    app.demoBalance = +(app.demoBalance + amt).toFixed(2);
+    app.demoStart = +(app.demoStart + amt).toFixed(2);
+    document.getElementById("inDemoFundsAmt").value = "";
+    saveUserVault();
+    updateAllUI();
+    toast(`Deposited +$${amt.toFixed(2)} to DEMO.`);
+  }
+
+  function withdrawDemoFunds() {
+    if (app.accountMode !== "DEMO") {
+      toast("Switch to DEMO mode to withdraw demo funds.");
+      return;
+    }
+    const amt = parseFloat(document.getElementById("inDemoFundsAmt").value);
+    if (isNaN(amt) || amt <= 0) {
+      toast("Enter a valid amount to withdraw.");
+      return;
+    }
+    if (amt > app.demoBalance) {
+      toast("Insufficient DEMO balance.");
+      return;
+    }
+    app.demoBalance = +(app.demoBalance - amt).toFixed(2);
+    app.demoStart = Math.max(0, +(app.demoStart - amt).toFixed(2));
+    document.getElementById("inDemoFundsAmt").value = "";
+    saveUserVault();
+    updateAllUI();
+    toast(`Withdrew -$${amt.toFixed(2)} from DEMO.`);
   }
 
   function resetDemoFunds() {
@@ -1572,7 +1748,7 @@
   }
 
   /* =========================
-     BROKER & ORDER EXECUTION BRIDGE
+     CONNECT WITH BROKER & LIVE SYNC
   ========================= */
   function handleBrokerSelection() {
     const sel = document.getElementById("brBrokerSelect").value;
@@ -1580,8 +1756,8 @@
     document.getElementById("customBrokerWrap").classList.toggle("hidden", !isCustom);
 
     const serverMap = {
-      Headway: "Headway-Real",
       Exness: "Exness-MT5Real14",
+      Headway: "Headway-Real",
       JustMarkets: "JustMarkets-Live",
       ICMarkets: "ICMarketsSC-MT5",
       Deriv: "Deriv-Server"
@@ -1594,166 +1770,166 @@
 
   function saveAndConnectMT5() {
     const login = document.getElementById("brLogin").value.trim();
-    if (!login) { toast("Enter MT5 Login ID first."); return; }
-
+    const accountId = document.getElementById("brAccountId").value.trim();
+    const endpoint = document.getElementById("brEndpoint").value.trim();
+    const token = document.getElementById("brToken").value.trim();
     const brokerSelect = document.getElementById("brBrokerSelect").value;
     const customBroker = document.getElementById("brCustomBroker").value.trim();
     const brokerName = getEffectiveBrokerName();
 
-    app.mt5 = {
+    if (!login && !accountId && !endpoint) {
+      toast("Enter Broker Login ID, Account ID, or Endpoint URL.");
+      return;
+    }
+
+    app.broker = {
       connected: true,
       brokerSelect,
       customBroker,
-      broker: brokerName,
+      name: brokerName,
       server: document.getElementById("brServer").value.trim(),
       login,
-      endpoint: document.getElementById("brEndpoint").value.trim(),
-      token: document.getElementById("brToken").value.trim()
+      accountId,
+      endpoint,
+      token
     };
     saveUserVault();
     updateBridgeBadges();
-    syncBrokerAccountFromServer();
-    toast("Connected to " + brokerName + " (#" + login + ")");
+    syncBrokerAccountFromAPI();
+    toast(`Connected with ${brokerName}`);
   }
 
   function disconnectMT5() {
-    app.mt5.connected = false;
+    app.broker.connected = false;
+    app.liveEquity = null;
+    app.liveMargin = null;
+    app.liveFreeMargin = null;
     saveUserVault();
     updateBridgeBadges();
-    toast("MT5 Bridge disconnected.");
+    updateAllUI();
+    toast("Disconnected from broker.");
   }
 
   function updateBridgeBadges() {
-    const bName = app.mt5.broker || getEffectiveBrokerName();
-    const txt = app.mt5.connected ? `${bName} #${app.mt5.login}` : "Disconnected";
-    document.getElementById("drawerMt5Badge").textContent = "MT5: " + txt;
-    document.getElementById("bridgeStatusText").textContent = app.mt5.connected ? "CONNECTED" : "DISCONNECTED";
-    document.getElementById("bridgeStatusText").className = "mono " + (app.mt5.connected ? "text-emerald" : "text-amber");
+    const bName = app.broker.name || getEffectiveBrokerName();
+    const idTxt = app.broker.login ? ` #${app.broker.login}` : "";
+    const txt = app.broker.connected ? `${bName}${idTxt}` : "Disconnected";
+    document.getElementById("drawerMt5Badge").textContent = "Broker: " + txt;
+    document.getElementById("bridgeStatusText").textContent = app.broker.connected ? "CONNECTED" : "DISCONNECTED";
+    document.getElementById("bridgeStatusText").className = "mono " + (app.broker.connected ? "text-emerald" : "text-amber");
 
     const logEl = document.getElementById("bridgeExecLog");
     if (logEl) {
-      logEl.textContent = app.mt5.endpoint
-        ? `Bridge Endpoint Active: ${app.mt5.endpoint} (${app.accountMode})`
-        : "Bridge Queue: Local ledger active (add HTTPS Bridge URL for remote MT5 push)";
+      logEl.textContent = app.broker.connected
+        ? `Connected: ${bName}${idTxt} • Mode: ${app.accountMode}`
+        : "Broker Link: Ready (Connect with Broker to sync account)";
     }
   }
 
-  function applyRealBrokerState(data) {
-    if (!data) return;
-    const acc = data.account || data;
-    if (typeof acc.balance === "number" && !Number.isNaN(acc.balance)) {
-      if (app.accountMode === "DEMO") app.demoBalance = acc.balance;
-      else app.liveBalance = acc.balance;
-      document.getElementById("ledBalance").textContent = `$${acc.balance.toFixed(2)}`;
-      document.getElementById("topSubStatus").textContent = `${app.accountMode} • $${acc.balance.toFixed(2)}`;
-    }
-    if (typeof acc.equity === "number" && !Number.isNaN(acc.equity)) {
-      document.getElementById("ledEquity").textContent = `$${acc.equity.toFixed(2)}`;
-    }
-    if (Array.isArray(data.positions)) {
-      app.positions = data.positions.map((pos, idx) => ({
-        id: pos.id || pos.ticket || idx,
-        symbol: pos.symbol || "XAUUSD",
-        side: pos.side || pos.type || "BUY",
-        lot: Number(pos.volume || pos.lot || 0.01),
-        entry: Number(pos.openPrice || pos.entry || SYMBOLS[pos.symbol || "XAUUSD"]?.price || 0),
-        sl: Number(pos.stopLoss || pos.sl || 0),
-        tp: Number(pos.takeProfit || pos.tp || 0),
-        pnl: Number(pos.profit ?? pos.pnl ?? 0),
-        time: pos.time || new Date().toLocaleTimeString()
-      }));
-      updateAllUI();
-    }
-  }
+  async function syncBrokerAccountFromAPI() {
+    const endpoint = (app.broker.endpoint || "").trim();
+    const token = (app.broker.token || "").trim();
+    const accountId = (app.broker.accountId || "").trim();
+    if (!endpoint || !app.broker.connected) return;
 
-  async function syncBrokerAccountFromServer() {
-    const endpoint = (app.mt5.endpoint || document.getElementById("brEndpoint")?.value || "").trim();
-    const token = (app.mt5.token || document.getElementById("brToken")?.value || "").trim();
-    if (!endpoint) return;
+    const base = endpoint.replace(/\/+$/, "");
+    const headers = token ? { "auth-token": token, "Authorization": `Bearer ${token}` } : {};
 
-    const baseUrl = endpoint.replace(/\/webhook\/order\/?$/i, "");
-    const headers = token ? { "Authorization": `Bearer ${token}` } : {};
+    // Try MetaApi account information / positions if accountId is given
+    const candidates = accountId
+      ? [
+          `${base}/users/current/accounts/${encodeURIComponent(accountId)}/account-information`,
+          `${base}/account?mode=${encodeURIComponent(app.accountMode)}`,
+          `${base}/status?mode=${encodeURIComponent(app.accountMode)}`
+        ]
+      : [
+          `${base}/account?mode=${encodeURIComponent(app.accountMode)}`,
+          `${base}/status?mode=${encodeURIComponent(app.accountMode)}`
+        ];
 
-    for (const path of ["/account", "/status", "/positions"]) {
+    for (const url of candidates) {
       try {
-        const res = await fetch(`${baseUrl}${path}?mode=${encodeURIComponent(app.accountMode)}`, { headers });
-        if (res.ok) {
-          const json = await res.json();
-          applyRealBrokerState(json);
+        const res = await fetch(url, { headers });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const acc = data.account || data;
+        if (typeof acc.balance === "number" && !Number.isNaN(acc.balance)) {
+          if (app.accountMode === "LIVE") {
+            app.liveBalance = +acc.balance.toFixed(2);
+            app.liveEquity = typeof acc.equity === "number" ? +acc.equity.toFixed(2) : app.liveBalance;
+            app.liveMargin = typeof acc.margin === "number" ? +acc.margin.toFixed(2) : 0;
+            app.liveFreeMargin = typeof acc.freeMargin === "number" ? +acc.freeMargin.toFixed(2) : app.liveEquity;
+          } else {
+            app.demoBalance = +acc.balance.toFixed(2);
+          }
+          const logEl = document.getElementById("bridgeExecLog");
+          if (logEl) logEl.textContent = `Synced ${app.broker.name}: Bal $${Number(acc.balance).toFixed(2)}`;
+          updateAllUI();
           break;
         }
       } catch {
-        // Ignore if endpoint route does not exist
+        // Continue to next candidate
       }
+    }
+
+    if (accountId) {
+      try {
+        const pRes = await fetch(`${base}/users/current/accounts/${encodeURIComponent(accountId)}/positions`, { headers });
+        if (pRes.ok) {
+          const pData = await pRes.json();
+          if (Array.isArray(pData)) {
+            app.positions = pData.map((pos, idx) => ({
+              id: pos.id || idx,
+              symbol: (pos.symbol || "XAUUSD").replace("/", ""),
+              side: (pos.type || "").includes("SELL") ? "SELL" : "BUY",
+              lot: Number(pos.volume || 0.01),
+              entry: Number(pos.openPrice || 0),
+              sl: Number(pos.stopLoss || 0),
+              tp: Number(pos.takeProfit || 0),
+              pnl: Number(pos.profit ?? 0),
+              time: "LIVE"
+            }));
+            updateAllUI();
+          }
+        }
+      } catch {}
     }
   }
 
   async function dispatchBridgePayload(payload) {
-    const endpoint = (app.mt5.endpoint || document.getElementById("brEndpoint")?.value || "").trim();
-    const token = (app.mt5.token || document.getElementById("brToken")?.value || "").trim();
-    const logEl = document.getElementById("bridgeExecLog");
-
-    const cleanPayload = Object.assign({
-      action: payload.action || "OPEN_ORDER",
-      mode: app.accountMode,
-      symbol: payload.symbol || app.activeSymbol || "XAUUSD",
-      side: payload.side || "BUY",
-      lot: Number(payload.lot || 0.01),
-      sl: payload.sl ?? null,
-      tp: payload.tp ?? null,
-      reason: payload.reason || ""
-    }, payload);
-
-    if (!endpoint) {
-      if (logEl) logEl.textContent = `[LOCAL] ${cleanPayload.action} ${cleanPayload.symbol} ${cleanPayload.side} (Set Bridge URL for live MT5)`;
-      return { ok: false, reason: "NO_ENDPOINT" };
-    }
+    const endpoint = (app.broker.endpoint || "").trim();
+    const token = (app.broker.token || "").trim();
+    if (!endpoint || !app.broker.connected) return { ok: false };
 
     try {
       const headers = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
+      if (token) {
+        headers["auth-token"] = token;
+        headers["Authorization"] = `Bearer ${token}`;
+      }
       const res = await fetch(endpoint, {
         method: "POST",
         headers,
-        body: JSON.stringify(cleanPayload)
+        body: JSON.stringify(Object.assign({
+          mode: app.accountMode,
+          broker: app.broker.name,
+          server: app.broker.server,
+          login: app.broker.login,
+          accountId: app.broker.accountId
+        }, payload))
       });
-      const json = await res.json().catch(() => ({}));
-
-      if (logEl) {
-        logEl.textContent = res.ok
-          ? `[SENT ${res.status}] ${cleanPayload.action} ${cleanPayload.symbol} ${cleanPayload.side} (${cleanPayload.mode}) -> ${json.status || "OK"}`
-          : `[ERR ${res.status}] ${json.error || json.message || "Request rejected"}`;
-      }
-
-      if (!res.ok) {
-        toast("Bridge error: " + (json.error || res.status));
-      } else {
-        toast("Sent to MT5 Bridge: " + cleanPayload.symbol + " " + cleanPayload.side);
-      }
-
-      if (json.account || json.balance !== undefined || Array.isArray(json.positions)) {
-        applyRealBrokerState(json);
-      }
-      return { ok: res.ok, status: res.status, data: json };
-    } catch (err) {
-      if (logEl) {
-        logEl.textContent = `[BRIDGE ERR] ${cleanPayload.action} failed: ${err.message}`;
-      }
-      toast("Cannot reach server.py: check cloudflared & Bridge URL");
-      return { ok: false, reason: err.message };
+      return { ok: res.ok };
+    } catch {
+      return { ok: false };
     }
   }
-
-  window.sendBridgeOrder = function(opts = {}) {
-    return dispatchBridgePayload(Object.assign({ action: "OPEN_ORDER" }, opts));
-  };
 
   function setTimeframe(tf, btn) {
     app.timeframe = tf;
     document.querySelectorAll("#tfButtons .tf-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     document.getElementById("topViewTitle").textContent = `${app.activeSymbol} (${tf})`;
+    syncTwelveDataNow();
     drawMT5Chart();
   }
 
@@ -1773,11 +1949,11 @@
     const sym = app.activeSymbol;
     const s = SYMBOLS[sym];
     const lot = parseFloat(document.getElementById("chartManualLot").value) || 0.01;
-    const slPips = parseFloat(document.getElementById("chartSLPips").value) || 35;
-    const tpPips = parseFloat(document.getElementById("chartTPPips").value) || 75;
+    const slPips = parseFloat(document.getElementById("chartSLPips").value) || 0;
+    const tpPips = parseFloat(document.getElementById("chartTPPips").value) || 0;
     const pipUnit = s.dec === 5 ? 0.0001 : s.step;
-    const sl = side === "BUY" ? +(s.price - slPips * pipUnit).toFixed(s.dec) : +(s.price + slPips * pipUnit).toFixed(s.dec);
-    const tp = side === "BUY" ? +(s.price + tpPips * pipUnit).toFixed(s.dec) : +(s.price - tpPips * pipUnit).toFixed(s.dec);
+    const sl = slPips > 0 ? (side === "BUY" ? +(s.price - slPips * pipUnit).toFixed(s.dec) : +(s.price + slPips * pipUnit).toFixed(s.dec)) : 0;
+    const tp = tpPips > 0 ? (side === "BUY" ? +(s.price + tpPips * pipUnit).toFixed(s.dec) : +(s.price - tpPips * pipUnit).toFixed(s.dec)) : 0;
 
     const orderObj = {
       id: Date.now() + Math.random(),
@@ -1806,35 +1982,14 @@
   }
 
   function startBotEngine() {
-    const endpoint = (app.mt5.endpoint || document.getElementById("brEndpoint")?.value || "").trim();
-    if (!endpoint) {
-      toast("Enter Execution Bridge Webhook URL in Bridge tab first.");
-      goPage("Bridge");
-      return;
-    }
-
     app.botRunning = true;
     document.getElementById("botRunStatus").textContent = "ACTIVE (" + app.botMode + ")";
     document.getElementById("botRunStatus").className = "mono text-emerald";
-    toast("AI Execution started (" + app.botMode + ").");
-
-    const lotMode = document.getElementById("inLotSizing").value;
-    const lot = lotMode === "AUTO" ? 0.01 : parseFloat(lotMode) || 0.01;
-    const side = getSignal(app.activeSymbol);
-    const s = SYMBOLS[app.activeSymbol];
-
-    dispatchBridgePayload({
-      action: "OPEN_ORDER",
-      symbol: app.activeSymbol,
-      side,
-      lot,
-      entry: s?.price,
-      reason: "AI_BOT_START_" + app.botMode
-    });
+    toast("AI Bot started (" + app.botMode + ").");
   }
 
   function haltAndCloseAll() {
-    closeBasket("Manual Halt & Close All");
+    closeBasket("Closed All & Stopped");
     app.botRunning = false;
     document.getElementById("botRunStatus").textContent = "STOPPED";
     document.getElementById("botRunStatus").className = "mono text-crimson";
@@ -1844,33 +1999,30 @@
   function getSignal(sym) {
     const c = SYMBOLS[sym].candles;
     const last = c[c.length - 1];
-    const prev = c[c.length - 4];
+    const prev = c[c.length - 4] || c[0];
     return last.c >= prev.o ? "BUY" : "SELL";
   }
 
   function closeBasket(reason) {
     if (app.positions.length === 0) return;
     let total = 0;
-    const closedBatch = [];
     app.positions.forEach(p => {
       total += p.pnl;
-      const item = {
+      app.history.unshift({
         symbol: p.symbol,
         side: p.side,
         lot: p.lot,
         entry: p.entry,
-        close: SYMBOLS[p.symbol].price,
+        close: SYMBOLS[p.symbol]?.price || p.entry,
         pnl: p.pnl,
         time: new Date().toLocaleTimeString()
-      };
-      closedBatch.push(item);
-      app.history.unshift(item);
+      });
     });
     if (app.history.length > 100) app.history.length = 100;
     if (app.accountMode === "DEMO") app.demoBalance = +(app.demoBalance + total).toFixed(2);
     else app.liveBalance = +(app.liveBalance + total).toFixed(2);
 
-    dispatchBridgePayload({ action: "CLOSE_BASKET", reason, realizedPnl: total, orders: closedBatch });
+    dispatchBridgePayload({ action: "CLOSE_BASKET", reason, realizedPnl: total });
 
     app.positions = [];
     app.basketSide = null;
@@ -1903,8 +2055,8 @@
 
     let floatPnl = 0;
     app.positions.forEach(p => {
-      const cur = SYMBOLS[p.symbol].price;
-      const diff = p.side === "BUY" ? (cur - p.entry) : (p.entry - cur);
+      const s = SYMBOLS[p.symbol] || SYMBOLS.XAUUSD;
+      const diff = p.side === "BUY" ? (s.price - p.entry) : (p.entry - s.price);
       const mult = p.symbol === "EURUSD" || p.symbol === "GBPUSD" ? 100000 : (p.symbol === "XAUUSD" ? 100 : 1);
       p.pnl = +(diff * p.lot * mult * 0.12).toFixed(2);
       floatPnl += p.pnl;
@@ -1915,30 +2067,34 @@
     const equity = +(bal + floatPnl).toFixed(2);
     const cycleNet = +(equity - startBal).toFixed(2);
 
-    const targetProfit = parseFloat(document.getElementById("inProfitTarget").value) || 30;
-    const maxLoss = parseFloat(document.getElementById("inMaxLoss").value) || 60;
+    // Target & Drawdown are OPTIONAL: only active if user entered a positive number
+    const rawTarget = parseFloat(document.getElementById("inProfitTarget").value);
+    const rawMaxLoss = parseFloat(document.getElementById("inMaxLoss").value);
+    const hasTarget = !isNaN(rawTarget) && rawTarget > 0;
+    const hasMaxLoss = !isNaN(rawMaxLoss) && rawMaxLoss > 0;
+
     const maxOrders = parseInt(document.getElementById("inMaxOrders").value) || 8;
     const pullbackRatio = parseFloat(document.getElementById("setPullbackPct").value) || 0.70;
 
     if (app.botRunning) {
-      if (cycleNet >= targetProfit) {
-        closeBasket("Profit Target Auto-Stop");
+      if (hasTarget && cycleNet >= rawTarget) {
+        closeBasket("Target Reached");
         app.botRunning = false;
         document.getElementById("botRunStatus").textContent = "TARGET LOCKED";
         updateAllUI();
         return;
       }
-      if (cycleNet <= -Math.abs(maxLoss)) {
-        closeBasket("Drawdown Protection Halt");
+      if (hasMaxLoss && cycleNet <= -Math.abs(rawMaxLoss)) {
+        closeBasket("Max Drawdown Reached");
         app.botRunning = false;
         document.getElementById("botRunStatus").textContent = "RISK HALTED";
         updateAllUI();
         return;
       }
 
-      if (app.positions.length > 0) {
+      if (hasTarget && app.positions.length > 0) {
         if (floatPnl > app.peakPnl) app.peakPnl = floatPnl;
-        const armThreshold = Math.max(0.80, targetProfit * 0.12);
+        const armThreshold = Math.max(0.80, rawTarget * 0.12);
         if (app.peakPnl >= armThreshold && floatPnl <= app.peakPnl * pullbackRatio && floatPnl > 0.15) {
           closeBasket("Peak Pullback Secured");
           updateAllUI();
@@ -1947,11 +2103,11 @@
       }
 
       const sig = getSignal(app.activeSymbol);
-      if ((Date.now() - app.lastCloseTs) > 4000 && app.positions.length < maxOrders) {
+      if ((Date.now() - app.lastCloseTs) > 1500 && app.positions.length < maxOrders) {
         if (app.positions.length === 0) {
           app.basketSide = sig;
           openAlgoPosition(app.activeSymbol, sig, bal, 0);
-        } else if (app.basketSide === sig && Math.random() < 0.35) {
+        } else if (app.basketSide === sig && Math.random() < 0.42) {
           openAlgoPosition(app.activeSymbol, sig, bal, app.positions.length);
         }
       }
@@ -1965,25 +2121,36 @@
     const s = SYMBOLS[sym];
     const lotMode = document.getElementById("inLotSizing").value;
     const lot = lotMode === "AUTO"
-      ? 0.01
-      : parseFloat(lotMode) || 0.01;
+      ? Math.min(5.0, Math.max(0.01, +((Math.max(100, bal) / 8000) * (1 + idx * 0.25)).toFixed(2)))
+      : parseFloat(lotMode);
     const pipUnit = s.dec === 5 ? 0.0001 : s.step;
     const sl = side === "BUY" ? +(s.price - 35 * pipUnit).toFixed(s.dec) : +(s.price + 35 * pipUnit).toFixed(s.dec);
     const tp = side === "BUY" ? +(s.price + 75 * pipUnit).toFixed(s.dec) : +(s.price - 75 * pipUnit).toFixed(s.dec);
 
     const orderObj = { id: Date.now() + Math.random(), symbol: sym, side, lot, entry: s.price, sl, tp, pnl: 0, time: new Date().toLocaleTimeString() };
     app.positions.push(orderObj);
-    dispatchBridgePayload({ action: "OPEN_ORDER", symbol: sym, side, lot, entry: s.price, sl, tp, reason: "AI_BOT_" + app.botMode });
+    dispatchBridgePayload({ action: "OPEN_ORDER", botMode: app.botMode, symbol: sym, side, lot, entry: s.price, sl, tp });
   }
 
   function updateAllUI() {
     const bal = app.accountMode === "DEMO" ? app.demoBalance : app.liveBalance;
     const floatPnl = app.positions.reduce((a, p) => a + p.pnl, 0);
-    const equity = +(bal + floatPnl).toFixed(2);
-    const usedMargin = +(app.positions.reduce((a, p) => a + p.lot * 18, 0)).toFixed(2);
-    const freeMargin = +(equity - usedMargin).toFixed(2);
+    const equity = (app.accountMode === "LIVE" && app.liveEquity !== null)
+      ? app.liveEquity
+      : +(bal + floatPnl).toFixed(2);
+    const usedMargin = (app.accountMode === "LIVE" && app.liveMargin !== null)
+      ? app.liveMargin
+      : +(app.positions.reduce((a, p) => a + p.lot * 18, 0)).toFixed(2);
+    const freeMargin = (app.accountMode === "LIVE" && app.liveFreeMargin !== null)
+      ? app.liveFreeMargin
+      : +(equity - usedMargin).toFixed(2);
 
-    document.getElementById("topSubStatus").textContent = `${app.accountMode} • $${bal.toFixed(2)}`;
+    const brokerTag = app.broker.connected ? ` • ${app.broker.name}` : "";
+    document.getElementById("topSubStatus").textContent = `${app.accountMode}${brokerTag} • $${bal.toFixed(2)}`;
+    document.getElementById("tradeAcctHeader").textContent = app.broker.connected
+      ? `${app.broker.name} (${app.accountMode}) Account`
+      : `${app.accountMode} Account Summary`;
+
     document.getElementById("ledBalance").textContent = `$${bal.toFixed(2)}`;
     document.getElementById("ledEquity").textContent = `$${equity.toFixed(2)}`;
     document.getElementById("ledMargin").textContent = `$${usedMargin.toFixed(2)} / $${freeMargin.toFixed(2)}`;
@@ -2093,9 +2260,7 @@
     const remaining = [];
     for (const item of app.upcomingNews) {
       if (isNewsDue(item, now)) {
-        app.newsHistory.unshift(Object.assign({}, item, {
-          releasedAt: now.toLocaleTimeString()
-        }));
+        app.newsHistory.unshift(Object.assign({}, item, { releasedAt: now.toLocaleTimeString() }));
         movedAny = true;
       } else {
         remaining.push(item);
@@ -2127,17 +2292,7 @@
       return;
     }
 
-    app.upcomingNews.push({
-      id: "nw_" + Date.now(),
-      title,
-      pair,
-      date,
-      time,
-      impact,
-      bias,
-      note
-    });
-
+    app.upcomingNews.push({ id: "nw_" + Date.now(), title, pair, date, time, impact, bias, note });
     document.getElementById("customNewsTitle").value = "";
     document.getElementById("customNewsNote").value = "";
     saveUserVault();
@@ -2150,9 +2305,7 @@
     const idx = app.upcomingNews.findIndex(n => n.id === id);
     if (idx === -1) return;
     const [item] = app.upcomingNews.splice(idx, 1);
-    app.newsHistory.unshift(Object.assign({}, item, {
-      releasedAt: new Date().toLocaleTimeString()
-    }));
+    app.newsHistory.unshift(Object.assign({}, item, { releasedAt: new Date().toLocaleTimeString() }));
     saveUserVault();
     renderNewsDesk();
     toast("Moved news to History.");
@@ -2293,11 +2446,15 @@
       ctx.strokeStyle = p.side === "BUY" ? "#00e676" : "#ff3b5c";
       ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(0, ey); ctx.lineTo(w - 58, ey); ctx.stroke();
-      if (app.showTPSL && p.sl && p.tp) {
-        ctx.strokeStyle = "#ffb300";
-        ctx.beginPath(); ctx.moveTo(0, toY(p.sl)); ctx.lineTo(w - 58, toY(p.sl)); ctx.stroke();
-        ctx.strokeStyle = "#00f0ff";
-        ctx.beginPath(); ctx.moveTo(0, toY(p.tp)); ctx.lineTo(w - 58, toY(p.tp)); ctx.stroke();
+      if (app.showTPSL) {
+        if (p.sl) {
+          ctx.strokeStyle = "#ffb300";
+          ctx.beginPath(); ctx.moveTo(0, toY(p.sl)); ctx.lineTo(w - 58, toY(p.sl)); ctx.stroke();
+        }
+        if (p.tp) {
+          ctx.strokeStyle = "#00f0ff";
+          ctx.beginPath(); ctx.moveTo(0, toY(p.tp)); ctx.lineTo(w - 58, toY(p.tp)); ctx.stroke();
+        }
       }
       ctx.setLineDash([]);
     });
@@ -2326,14 +2483,19 @@
     const activeEmail = localStorage.getItem(VAULT_SESSION_KEY);
     const users = loadAllUsers();
     if (activeEmail && users[activeEmail]) {
-      hydrateUserSession(users[activeEmail]);
+      const rec = users[activeEmail];
+      if (rec.pinHash) {
+        showPinLockForUser(rec);
+      } else {
+        hydrateUserSession(rec);
+      }
     }
   })();
 
   setInterval(marketTick, 1000);
   setInterval(checkAndMoveReleasedNews, 1000);
   setInterval(syncTwelveDataNow, 30000);
-  setInterval(syncBrokerAccountFromServer, 10000);
+  setInterval(syncBrokerAccountFromAPI, 12000);
   window.addEventListener("resize", drawMT5Chart);
 </script>
 </body>
