@@ -584,7 +584,6 @@
       </div>
     </div>
 
-    <!-- Daily PIN Unlock Box (shown when PIN is already set) -->
     <div id="pinLockBox" class="hidden">
       <div style="font-size:0.84rem;font-weight:700;margin-bottom:6px;" id="pinWelcomeText">Welcome back</div>
       <div style="font-size:0.74rem;color:var(--text-secondary);margin-bottom:12px;">Enter your daily access PIN to open your terminal.</div>
@@ -599,7 +598,6 @@
       </form>
     </div>
 
-    <!-- Full Sign In / Register Box -->
     <div id="fullAuthBox">
       <div class="auth-tabs">
         <button class="auth-tab active" id="tabSignIn" onclick="toggleAuthForm('login')" data-i18n="loginTab">Sign In</button>
@@ -799,9 +797,11 @@
           <span style="color:var(--text-secondary);">Active Basket / Peak Profit:</span>
           <strong class="mono text-cyan" id="ledBasket">FLAT (0) • Peak $0.00</strong>
         </div>
+        <div class="mono" style="font-size:0.68rem;color:var(--text-secondary);margin-top:6px;" id="liveOrderStatusLine">
+          Execution Status: Ready
+        </div>
       </div>
 
-      <!-- DEMO Deposit & Withdraw Controls -->
       <div class="glass-card" id="demoFundsBox" style="padding:13px;margin-bottom:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong style="font-size:0.86rem;">DEMO Funds (Deposit / Withdraw Any Amount)</strong>
@@ -985,22 +985,22 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">MetaApi Account ID (For Live Broker Sync)</label>
-          <input type="text" class="form-input mono" id="brAccountId" placeholder="Optional: MetaApi Account ID" />
+          <label class="form-label">MetaApi Account ID (For Real Connection & Real Order)</label>
+          <input type="text" class="form-input mono" id="brAccountId" placeholder="Paste MetaApi Account ID" />
         </div>
 
         <div class="form-group">
-          <label class="form-label">Broker / MetaApi Endpoint URL (HTTPS)</label>
+          <label class="form-label">API / Bridge Endpoint URL (HTTPS)</label>
           <input type="url" class="form-input mono" id="brEndpoint" placeholder="https://mt-client-api-v1.london.agiliumtrade.ai" />
         </div>
 
         <div class="form-group">
           <label class="form-label">Auth / MetaApi Token</label>
-          <input type="password" class="form-input mono" id="brToken" placeholder="Paste API / Bridge Token" />
+          <input type="password" class="form-input mono" id="brToken" placeholder="Paste API / MetaApi Token" />
         </div>
 
         <div class="mono" style="font-size:0.68rem;color:var(--text-secondary);margin-bottom:10px;" id="bridgeExecLog">
-          Broker Link: Ready (Connect with Broker to sync account)
+          Broker Link: Enter Account ID & Token, then tap Connect with Broker
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -1198,8 +1198,8 @@
     }
   };
 
-  const VAULT_USERS_KEY = "abquant_users_v3";
-  const VAULT_SESSION_KEY = "abquant_active_session_v3";
+  const VAULT_USERS_KEY = "abquant_users_v4";
+  const VAULT_SESSION_KEY = "abquant_active_session_v4";
 
   function todayStr() {
     const d = new Date();
@@ -1235,6 +1235,7 @@
 
   let app = {
     currentUserEmail: null,
+    pendingUserEmail: null,
     accountMode: "DEMO",
     demoBalance: 1000.00,
     demoStart: 1000.00,
@@ -1505,7 +1506,7 @@
     renderHistory();
     checkAndMoveReleasedNews();
     syncTwelveDataNow();
-    syncBrokerAccountFromAPI();
+    if (app.broker.connected) syncBrokerAccountFromAPI(false);
   }
 
   function signOutAccount() {
@@ -1575,7 +1576,6 @@
         }
       });
 
-      // Load real historical candles for active symbol & timeframe
       const activeObj = SYMBOLS[app.activeSymbol];
       const interval = tfToTwelveInterval(app.timeframe);
       const tsUrl = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(activeObj.tdSym)}&interval=${interval}&outputsize=55&apikey=${encodeURIComponent(key)}`;
@@ -1657,7 +1657,7 @@
       syncTwelveDataNow();
       drawMT5Chart();
     }
-    if (page === "Trade") syncBrokerAccountFromAPI();
+    if (page === "Trade" && app.broker.connected) syncBrokerAccountFromAPI(false);
     if (page === "News") {
       checkAndMoveReleasedNews();
       renderNewsDesk();
@@ -1692,7 +1692,7 @@
     document.getElementById("demoFundsBox").classList.toggle("hidden", mode !== "DEMO");
     if (persist) saveUserVault();
     updateAllUI();
-    syncBrokerAccountFromAPI();
+    if (app.broker.connected) syncBrokerAccountFromAPI(false);
   }
 
   function depositDemoFunds() {
@@ -1748,7 +1748,7 @@
   }
 
   /* =========================
-     CONNECT WITH BROKER & LIVE SYNC
+     REAL CONNECTION & REAL ORDER EXECUTION
   ========================= */
   function handleBrokerSelection() {
     const sel = document.getElementById("brBrokerSelect").value;
@@ -1768,22 +1768,28 @@
     saveUserVault();
   }
 
-  function saveAndConnectMT5() {
+  function getNormalizedBaseEndpoint() {
+    const raw = (document.getElementById("brEndpoint").value || app.broker.endpoint || "").trim();
+    if (!raw) return "https://mt-client-api-v1.london.agiliumtrade.ai";
+    return raw.replace(/\/+$/, "").replace(/\/webhook\/order$/i, "");
+  }
+
+  async function saveAndConnectMT5() {
     const login = document.getElementById("brLogin").value.trim();
     const accountId = document.getElementById("brAccountId").value.trim();
-    const endpoint = document.getElementById("brEndpoint").value.trim();
+    const endpoint = getNormalizedBaseEndpoint();
     const token = document.getElementById("brToken").value.trim();
     const brokerSelect = document.getElementById("brBrokerSelect").value;
     const customBroker = document.getElementById("brCustomBroker").value.trim();
     const brokerName = getEffectiveBrokerName();
 
-    if (!login && !accountId && !endpoint) {
-      toast("Enter Broker Login ID, Account ID, or Endpoint URL.");
+    if (!accountId || !token) {
+      toast("Enter MetaApi Account ID and Token to test real broker connection.");
       return;
     }
 
     app.broker = {
-      connected: true,
+      connected: false,
       brokerSelect,
       customBroker,
       name: brokerName,
@@ -1793,10 +1799,18 @@
       endpoint,
       token
     };
-    saveUserVault();
-    updateBridgeBadges();
-    syncBrokerAccountFromAPI();
-    toast(`Connected with ${brokerName}`);
+
+    const ok = await syncBrokerAccountFromAPI(true);
+    if (ok) {
+      app.broker.connected = true;
+      saveUserVault();
+      updateBridgeBadges();
+      toast(`Real connection verified: ${brokerName}`);
+    } else {
+      app.broker.connected = false;
+      saveUserVault();
+      updateBridgeBadges();
+    }
   }
 
   function disconnectMT5() {
@@ -1819,62 +1833,53 @@
     document.getElementById("bridgeStatusText").className = "mono " + (app.broker.connected ? "text-emerald" : "text-amber");
 
     const logEl = document.getElementById("bridgeExecLog");
-    if (logEl) {
-      logEl.textContent = app.broker.connected
-        ? `Connected: ${bName}${idTxt} • Mode: ${app.accountMode}`
-        : "Broker Link: Ready (Connect with Broker to sync account)";
+    if (logEl && !app.broker.connected) {
+      logEl.textContent = "Broker Link: Disconnected (Enter Account ID & Token, then Connect)";
     }
   }
 
-  async function syncBrokerAccountFromAPI() {
-    const endpoint = (app.broker.endpoint || "").trim();
-    const token = (app.broker.token || "").trim();
-    const accountId = (app.broker.accountId || "").trim();
-    if (!endpoint || !app.broker.connected) return;
+  async function syncBrokerAccountFromAPI(showFeedback = true) {
+    const endpoint = getNormalizedBaseEndpoint();
+    const token = (document.getElementById("brToken").value || app.broker.token || "").trim();
+    const accountId = (document.getElementById("brAccountId").value || app.broker.accountId || "").trim();
+    const logEl = document.getElementById("bridgeExecLog");
 
-    const base = endpoint.replace(/\/+$/, "");
-    const headers = token ? { "auth-token": token, "Authorization": `Bearer ${token}` } : {};
-
-    // Try MetaApi account information / positions if accountId is given
-    const candidates = accountId
-      ? [
-          `${base}/users/current/accounts/${encodeURIComponent(accountId)}/account-information`,
-          `${base}/account?mode=${encodeURIComponent(app.accountMode)}`,
-          `${base}/status?mode=${encodeURIComponent(app.accountMode)}`
-        ]
-      : [
-          `${base}/account?mode=${encodeURIComponent(app.accountMode)}`,
-          `${base}/status?mode=${encodeURIComponent(app.accountMode)}`
-        ];
-
-    for (const url of candidates) {
-      try {
-        const res = await fetch(url, { headers });
-        if (!res.ok) continue;
-        const data = await res.json();
-        const acc = data.account || data;
-        if (typeof acc.balance === "number" && !Number.isNaN(acc.balance)) {
-          if (app.accountMode === "LIVE") {
-            app.liveBalance = +acc.balance.toFixed(2);
-            app.liveEquity = typeof acc.equity === "number" ? +acc.equity.toFixed(2) : app.liveBalance;
-            app.liveMargin = typeof acc.margin === "number" ? +acc.margin.toFixed(2) : 0;
-            app.liveFreeMargin = typeof acc.freeMargin === "number" ? +acc.freeMargin.toFixed(2) : app.liveEquity;
-          } else {
-            app.demoBalance = +acc.balance.toFixed(2);
-          }
-          const logEl = document.getElementById("bridgeExecLog");
-          if (logEl) logEl.textContent = `Synced ${app.broker.name}: Bal $${Number(acc.balance).toFixed(2)}`;
-          updateAllUI();
-          break;
-        }
-      } catch {
-        // Continue to next candidate
-      }
+    if (!accountId || !token) {
+      if (logEl) logEl.textContent = "Connection Error: Missing Account ID or Token";
+      return false;
     }
 
-    if (accountId) {
+    const headers = { "auth-token": token, "Authorization": `Bearer ${token}` };
+    const accUrl = `${endpoint}/users/current/accounts/${encodeURIComponent(accountId)}/account-information`;
+
+    try {
+      const res = await fetch(accUrl, { headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = data.message || data.error || `HTTP ${res.status}`;
+        if (logEl) logEl.textContent = `Connection Failed: ${msg}`;
+        if (showFeedback) toast("Connection failed: " + msg);
+        return false;
+      }
+
+      if (typeof data.balance === "number" && !Number.isNaN(data.balance)) {
+        if (app.accountMode === "LIVE") {
+          app.liveBalance = +data.balance.toFixed(2);
+          app.liveEquity = typeof data.equity === "number" ? +data.equity.toFixed(2) : app.liveBalance;
+          app.liveMargin = typeof data.margin === "number" ? +data.margin.toFixed(2) : 0;
+          app.liveFreeMargin = typeof data.freeMargin === "number" ? +data.freeMargin.toFixed(2) : app.liveEquity;
+        } else {
+          app.demoBalance = +data.balance.toFixed(2);
+        }
+      }
+
+      if (logEl) {
+        logEl.textContent = `Connected (${app.broker.name}) • Bal: $${Number(data.balance || 0).toFixed(2)} • Eq: $${Number(data.equity || 0).toFixed(2)}`;
+      }
+
+      // Fetch real open positions
       try {
-        const pRes = await fetch(`${base}/users/current/accounts/${encodeURIComponent(accountId)}/positions`, { headers });
+        const pRes = await fetch(`${endpoint}/users/current/accounts/${encodeURIComponent(accountId)}/positions`, { headers });
         if (pRes.ok) {
           const pData = await pRes.json();
           if (Array.isArray(pData)) {
@@ -1889,38 +1894,66 @@
               pnl: Number(pos.profit ?? 0),
               time: "LIVE"
             }));
-            updateAllUI();
           }
         }
       } catch {}
+
+      updateAllUI();
+      return true;
+    } catch (err) {
+      if (logEl) logEl.textContent = `Connection Error: ${err.message}`;
+      if (showFeedback) toast("Connection error: " + err.message);
+      return false;
     }
   }
 
-  async function dispatchBridgePayload(payload) {
-    const endpoint = (app.broker.endpoint || "").trim();
-    const token = (app.broker.token || "").trim();
-    if (!endpoint || !app.broker.connected) return { ok: false };
+  async function sendRealTradeRequest(tradeBody) {
+    const endpoint = getNormalizedBaseEndpoint();
+    const token = (document.getElementById("brToken").value || app.broker.token || "").trim();
+    const accountId = (document.getElementById("brAccountId").value || app.broker.accountId || "").trim();
+    const statusLine = document.getElementById("liveOrderStatusLine");
+    const logEl = document.getElementById("bridgeExecLog");
+
+    if (!app.broker.connected || !accountId || !token) {
+      const msg = "Not connected to broker: go to Connect with Broker first.";
+      if (statusLine) statusLine.textContent = "Execution Status: " + msg;
+      toast(msg);
+      return { ok: false, error: msg };
+    }
+
+    const headers = {
+      "Content-Type": "application/json",
+      "auth-token": token,
+      "Authorization": `Bearer ${token}`
+    };
+
+    const url = `${endpoint}/users/current/accounts/${encodeURIComponent(accountId)}/trade`;
 
     try {
-      const headers = { "Content-Type": "application/json" };
-      if (token) {
-        headers["auth-token"] = token;
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-      const res = await fetch(endpoint, {
+      const res = await fetch(url, {
         method: "POST",
         headers,
-        body: JSON.stringify(Object.assign({
-          mode: app.accountMode,
-          broker: app.broker.name,
-          server: app.broker.server,
-          login: app.broker.login,
-          accountId: app.broker.accountId
-        }, payload))
+        body: JSON.stringify(tradeBody)
       });
-      return { ok: res.ok };
-    } catch {
-      return { ok: false };
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const errMsg = json.message || json.error || `HTTP ${res.status}`;
+        if (statusLine) statusLine.textContent = `Execution Failed: ${errMsg}`;
+        if (logEl) logEl.textContent = `Order Rejected: ${errMsg}`;
+        toast("Order failed: " + errMsg);
+        return { ok: false, error: errMsg };
+      }
+
+      const info = `Order Sent (${tradeBody.actionType || tradeBody.action}) ${tradeBody.symbol || ""} ${tradeBody.volume || ""}`;
+      if (statusLine) statusLine.textContent = "Execution Status: " + info;
+      if (logEl) logEl.textContent = "Last Real Action: " + info;
+      toast(info);
+      setTimeout(() => syncBrokerAccountFromAPI(false), 1200);
+      return { ok: true, data: json };
+    } catch (err) {
+      if (statusLine) statusLine.textContent = `Execution Error: ${err.message}`;
+      toast("Order request error: " + err.message);
+      return { ok: false, error: err.message };
     }
   }
 
@@ -1945,33 +1978,23 @@
     drawMT5Chart();
   }
 
-  function placeManualOrder(side) {
+  async function placeManualOrder(side) {
     const sym = app.activeSymbol;
     const s = SYMBOLS[sym];
     const lot = parseFloat(document.getElementById("chartManualLot").value) || 0.01;
     const slPips = parseFloat(document.getElementById("chartSLPips").value) || 0;
     const tpPips = parseFloat(document.getElementById("chartTPPips").value) || 0;
     const pipUnit = s.dec === 5 ? 0.0001 : s.step;
-    const sl = slPips > 0 ? (side === "BUY" ? +(s.price - slPips * pipUnit).toFixed(s.dec) : +(s.price + slPips * pipUnit).toFixed(s.dec)) : 0;
-    const tp = tpPips > 0 ? (side === "BUY" ? +(s.price + tpPips * pipUnit).toFixed(s.dec) : +(s.price - tpPips * pipUnit).toFixed(s.dec)) : 0;
+    const sl = slPips > 0 ? (side === "BUY" ? +(s.price - slPips * pipUnit).toFixed(s.dec) : +(s.price + slPips * pipUnit).toFixed(s.dec)) : undefined;
+    const tp = tpPips > 0 ? (side === "BUY" ? +(s.price + tpPips * pipUnit).toFixed(s.dec) : +(s.price - tpPips * pipUnit).toFixed(s.dec)) : undefined;
 
-    const orderObj = {
-      id: Date.now() + Math.random(),
+    await sendRealTradeRequest({
+      actionType: side === "BUY" ? "ORDER_TYPE_BUY" : "ORDER_TYPE_SELL",
       symbol: sym,
-      side,
-      lot,
-      entry: s.price,
-      sl,
-      tp,
-      pnl: 0,
-      time: new Date().toLocaleTimeString()
-    };
-    app.positions.push(orderObj);
-    dispatchBridgePayload({ action: "OPEN_ORDER", symbol: sym, side, lot, entry: s.price, sl, tp });
-
-    toast(`${side} ${lot} ${sym} @ ${s.price.toFixed(s.dec)}`);
-    updateAllUI();
-    drawMT5Chart();
+      volume: lot,
+      stopLoss: sl,
+      takeProfit: tp
+    });
   }
 
   function selectBotMode(mode) {
@@ -1981,19 +2004,43 @@
     document.getElementById("mNews").classList.toggle("active", mode === "NEWS");
   }
 
-  function startBotEngine() {
+  async function startBotEngine() {
+    if (!app.broker.connected) {
+      toast("Connect with Broker first before starting AI Bot.");
+      goPage("Bridge");
+      return;
+    }
     app.botRunning = true;
     document.getElementById("botRunStatus").textContent = "ACTIVE (" + app.botMode + ")";
     document.getElementById("botRunStatus").className = "mono text-emerald";
     toast("AI Bot started (" + app.botMode + ").");
+
+    const sig = getSignal(app.activeSymbol);
+    const lotMode = document.getElementById("inLotSizing").value;
+    const lot = lotMode === "AUTO" ? 0.01 : (parseFloat(lotMode) || 0.01);
+
+    await sendRealTradeRequest({
+      actionType: sig === "BUY" ? "ORDER_TYPE_BUY" : "ORDER_TYPE_SELL",
+      symbol: app.activeSymbol,
+      volume: lot,
+      comment: "ABQ_" + app.botMode
+    });
   }
 
-  function haltAndCloseAll() {
-    closeBasket("Closed All & Stopped");
+  async function haltAndCloseAll() {
     app.botRunning = false;
     document.getElementById("botRunStatus").textContent = "STOPPED";
     document.getElementById("botRunStatus").className = "mono text-crimson";
-    updateAllUI();
+
+    for (const pos of app.positions) {
+      if (pos.id) {
+        await sendRealTradeRequest({
+          actionType: "POSITION_CLOSE_ID",
+          positionId: String(pos.id)
+        });
+      }
+    }
+    toast("Bot stopped & close request sent.");
   }
 
   function getSignal(sym) {
@@ -2001,36 +2048,6 @@
     const last = c[c.length - 1];
     const prev = c[c.length - 4] || c[0];
     return last.c >= prev.o ? "BUY" : "SELL";
-  }
-
-  function closeBasket(reason) {
-    if (app.positions.length === 0) return;
-    let total = 0;
-    app.positions.forEach(p => {
-      total += p.pnl;
-      app.history.unshift({
-        symbol: p.symbol,
-        side: p.side,
-        lot: p.lot,
-        entry: p.entry,
-        close: SYMBOLS[p.symbol]?.price || p.entry,
-        pnl: p.pnl,
-        time: new Date().toLocaleTimeString()
-      });
-    });
-    if (app.history.length > 100) app.history.length = 100;
-    if (app.accountMode === "DEMO") app.demoBalance = +(app.demoBalance + total).toFixed(2);
-    else app.liveBalance = +(app.liveBalance + total).toFixed(2);
-
-    dispatchBridgePayload({ action: "CLOSE_BASKET", reason, realizedPnl: total });
-
-    app.positions = [];
-    app.basketSide = null;
-    app.peakPnl = 0;
-    app.lastCloseTs = Date.now();
-    saveUserVault();
-    renderHistory();
-    toast(`${reason}: ${total >= 0 ? "+" : "-"}$${Math.abs(total).toFixed(2)}`);
   }
 
   function marketTick() {
@@ -2053,63 +2070,27 @@
       });
     }
 
-    let floatPnl = 0;
-    app.positions.forEach(p => {
-      const s = SYMBOLS[p.symbol] || SYMBOLS.XAUUSD;
-      const diff = p.side === "BUY" ? (s.price - p.entry) : (p.entry - s.price);
-      const mult = p.symbol === "EURUSD" || p.symbol === "GBPUSD" ? 100000 : (p.symbol === "XAUUSD" ? 100 : 1);
-      p.pnl = +(diff * p.lot * mult * 0.12).toFixed(2);
-      floatPnl += p.pnl;
-    });
-
     const bal = app.accountMode === "DEMO" ? app.demoBalance : app.liveBalance;
     const startBal = app.accountMode === "DEMO" ? app.demoStart : app.liveStart;
-    const equity = +(bal + floatPnl).toFixed(2);
+    const floatPnl = app.positions.reduce((a, p) => a + (Number(p.pnl) || 0), 0);
+    const equity = (app.accountMode === "LIVE" && app.liveEquity !== null) ? app.liveEquity : +(bal + floatPnl).toFixed(2);
     const cycleNet = +(equity - startBal).toFixed(2);
 
-    // Target & Drawdown are OPTIONAL: only active if user entered a positive number
     const rawTarget = parseFloat(document.getElementById("inProfitTarget").value);
     const rawMaxLoss = parseFloat(document.getElementById("inMaxLoss").value);
     const hasTarget = !isNaN(rawTarget) && rawTarget > 0;
     const hasMaxLoss = !isNaN(rawMaxLoss) && rawMaxLoss > 0;
 
-    const maxOrders = parseInt(document.getElementById("inMaxOrders").value) || 8;
-    const pullbackRatio = parseFloat(document.getElementById("setPullbackPct").value) || 0.70;
-
     if (app.botRunning) {
       if (hasTarget && cycleNet >= rawTarget) {
-        closeBasket("Target Reached");
-        app.botRunning = false;
+        haltAndCloseAll();
         document.getElementById("botRunStatus").textContent = "TARGET LOCKED";
-        updateAllUI();
         return;
       }
       if (hasMaxLoss && cycleNet <= -Math.abs(rawMaxLoss)) {
-        closeBasket("Max Drawdown Reached");
-        app.botRunning = false;
+        haltAndCloseAll();
         document.getElementById("botRunStatus").textContent = "RISK HALTED";
-        updateAllUI();
         return;
-      }
-
-      if (hasTarget && app.positions.length > 0) {
-        if (floatPnl > app.peakPnl) app.peakPnl = floatPnl;
-        const armThreshold = Math.max(0.80, rawTarget * 0.12);
-        if (app.peakPnl >= armThreshold && floatPnl <= app.peakPnl * pullbackRatio && floatPnl > 0.15) {
-          closeBasket("Peak Pullback Secured");
-          updateAllUI();
-          return;
-        }
-      }
-
-      const sig = getSignal(app.activeSymbol);
-      if ((Date.now() - app.lastCloseTs) > 1500 && app.positions.length < maxOrders) {
-        if (app.positions.length === 0) {
-          app.basketSide = sig;
-          openAlgoPosition(app.activeSymbol, sig, bal, 0);
-        } else if (app.basketSide === sig && Math.random() < 0.42) {
-          openAlgoPosition(app.activeSymbol, sig, bal, app.positions.length);
-        }
       }
     }
 
@@ -2117,30 +2098,15 @@
     if (!document.getElementById("pageChart").classList.contains("hidden")) drawMT5Chart();
   }
 
-  function openAlgoPosition(sym, side, bal, idx) {
-    const s = SYMBOLS[sym];
-    const lotMode = document.getElementById("inLotSizing").value;
-    const lot = lotMode === "AUTO"
-      ? Math.min(5.0, Math.max(0.01, +((Math.max(100, bal) / 8000) * (1 + idx * 0.25)).toFixed(2)))
-      : parseFloat(lotMode);
-    const pipUnit = s.dec === 5 ? 0.0001 : s.step;
-    const sl = side === "BUY" ? +(s.price - 35 * pipUnit).toFixed(s.dec) : +(s.price + 35 * pipUnit).toFixed(s.dec);
-    const tp = side === "BUY" ? +(s.price + 75 * pipUnit).toFixed(s.dec) : +(s.price - 75 * pipUnit).toFixed(s.dec);
-
-    const orderObj = { id: Date.now() + Math.random(), symbol: sym, side, lot, entry: s.price, sl, tp, pnl: 0, time: new Date().toLocaleTimeString() };
-    app.positions.push(orderObj);
-    dispatchBridgePayload({ action: "OPEN_ORDER", botMode: app.botMode, symbol: sym, side, lot, entry: s.price, sl, tp });
-  }
-
   function updateAllUI() {
     const bal = app.accountMode === "DEMO" ? app.demoBalance : app.liveBalance;
-    const floatPnl = app.positions.reduce((a, p) => a + p.pnl, 0);
+    const floatPnl = app.positions.reduce((a, p) => a + (Number(p.pnl) || 0), 0);
     const equity = (app.accountMode === "LIVE" && app.liveEquity !== null)
       ? app.liveEquity
       : +(bal + floatPnl).toFixed(2);
     const usedMargin = (app.accountMode === "LIVE" && app.liveMargin !== null)
       ? app.liveMargin
-      : +(app.positions.reduce((a, p) => a + p.lot * 18, 0)).toFixed(2);
+      : +(app.positions.reduce((a, p) => a + (Number(p.lot) || 0) * 18, 0)).toFixed(2);
     const freeMargin = (app.accountMode === "LIVE" && app.liveFreeMargin !== null)
       ? app.liveFreeMargin
       : +(equity - usedMargin).toFixed(2);
@@ -2156,7 +2122,7 @@
     document.getElementById("ledMargin").textContent = `$${usedMargin.toFixed(2)} / $${freeMargin.toFixed(2)}`;
     document.getElementById("ledBasket").textContent = app.basketSide
       ? `${app.basketSide} (${app.positions.length}) • Peak $${app.peakPnl.toFixed(2)}`
-      : `FLAT (0) • Peak $0.00`;
+      : `FLAT (${app.positions.length}) • Peak $0.00`;
 
     const topFl = document.getElementById("tradeTopFloating");
     topFl.textContent = `${floatPnl >= 0 ? "+" : "-"}$${Math.abs(floatPnl).toFixed(2)}`;
@@ -2241,9 +2207,6 @@
     renderHistory();
   }
 
-  /* =========================
-     NEWS SIGNALS & AUTO HISTORY
-  ========================= */
   function isNewsDue(item, now = new Date()) {
     if (!item.date || !item.time) return false;
     const target = new Date(`${item.date}T${item.time}:00`);
@@ -2495,7 +2458,7 @@
   setInterval(marketTick, 1000);
   setInterval(checkAndMoveReleasedNews, 1000);
   setInterval(syncTwelveDataNow, 30000);
-  setInterval(syncBrokerAccountFromAPI, 12000);
+  setInterval(() => { if (app.broker.connected) syncBrokerAccountFromAPI(false); }, 12000);
   window.addEventListener("resize", drawMT5Chart);
 </script>
 </body>
