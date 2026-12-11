@@ -93,7 +93,6 @@
     .text-cyan { color: var(--cyan) !important; }
     .text-amber { color: var(--amber) !important; }
 
-    /* AUTH & PIN SCREEN */
     .auth-wrapper {
       min-height: 100vh;
       display: flex;
@@ -180,13 +179,6 @@
       border-color: var(--cyan);
     }
 
-    .pin-input {
-      text-align: center;
-      letter-spacing: 0.45em;
-      font-size: 1.25rem;
-      font-weight: 800;
-    }
-
     .auth-error {
       background: var(--crimson-dim);
       border: 1px solid var(--crimson);
@@ -218,7 +210,6 @@
     .btn-crimson { background: linear-gradient(135deg, #ff3b5c, #be123c); color: #ffffff; }
     .btn-outline { background: var(--bg-input); border: 1px solid var(--border-glass); color: var(--text-primary); }
 
-    /* TOP BAR */
     .topbar {
       position: sticky;
       top: 0;
@@ -273,7 +264,6 @@
     .pill-btn.active-demo { background: var(--amber-dim); color: var(--amber); }
     .pill-btn.active-live { background: var(--emerald-dim); color: var(--emerald); }
 
-    /* DRAWER */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -334,7 +324,6 @@
       padding: 12px 12px 84px;
     }
 
-    /* QUOTES */
     .quote-row {
       display: flex;
       align-items: center;
@@ -348,7 +337,6 @@
     .quote-prices { display: flex; gap: 14px; text-align: right; }
     .px-big { font-size: 1.02rem; font-weight: 800; }
 
-    /* CHART */
     .chart-toolbar {
       display: flex;
       align-items: center;
@@ -410,7 +398,6 @@
       border-radius: 7px;
     }
 
-    /* TRADE LEDGER & AI BOT */
     .mt5-summary { padding: 13px 14px; margin-bottom: 12px; }
     .mt5-row {
       display: flex;
@@ -569,8 +556,7 @@
 <div class="ambient-bg"></div>
 <div class="toast-box" id="toastBox"></div>
 
-<!-- 1. AUTH & DAILY PIN LOCK SCREEN -->
-<section class="auth-wrapper" id="authScreen">
+<section class="auth-wrapper hidden" id="authScreen">
   <div class="glass-card auth-box">
     <div class="brand-row">
       <div class="brand-icon">
@@ -582,20 +568,6 @@
         <div style="font-size:1.2rem;font-weight:800;">AB-QUANT PRO</div>
         <div style="font-size:0.72rem;color:var(--text-secondary);" data-i18n="authSub">MT5 Algorithmic Trading Terminal</div>
       </div>
-    </div>
-
-    <div id="pinLockBox" class="hidden">
-      <div style="font-size:0.84rem;font-weight:700;margin-bottom:6px;" id="pinWelcomeText">Welcome back</div>
-      <div style="font-size:0.74rem;color:var(--text-secondary);margin-bottom:12px;">Enter your daily access PIN to open your terminal.</div>
-      <div id="pinErrorBox" class="auth-error hidden"></div>
-      <form onsubmit="submitPinUnlock(event)">
-        <div class="form-group">
-          <label class="form-label">Daily PIN</label>
-          <input type="password" inputmode="numeric" maxlength="8" class="form-input mono pin-input" id="inPinCode" placeholder="••••" required />
-        </div>
-        <button type="submit" class="btn btn-cyan" style="margin-bottom:8px;">Unlock With PIN</button>
-        <button type="button" class="btn btn-outline" onclick="switchToFullLogin()">Use Email & Password Instead</button>
-      </form>
     </div>
 
     <div id="fullAuthBox">
@@ -615,7 +587,8 @@
           <label class="form-label" data-i18n="passLabel">Password</label>
           <input type="password" class="form-input" id="inPass" placeholder="Enter your exact password" required />
         </div>
-        <button type="submit" class="btn btn-cyan" data-i18n="loginBtn">Verify & Open Terminal</button>
+        <button type="submit" class="btn btn-cyan" style="margin-bottom:8px;" data-i18n="loginBtn">Verify & Open Terminal</button>
+        <button type="button" class="btn btn-outline" onclick="openGuestTerminalNow()">Open Terminal Directly (Skip)</button>
       </form>
 
       <form id="formRegister" class="hidden" onsubmit="submitRegister(event)">
@@ -636,8 +609,8 @@
           <input type="password" class="form-input" id="regPassword2" minlength="6" placeholder="Repeat password" required />
         </div>
         <div class="form-group">
-          <label class="form-label">Daily Login PIN (4-8 digits)</label>
-          <input type="password" inputmode="numeric" minlength="4" maxlength="8" class="form-input mono" id="regPin" placeholder="e.g. 1234" required />
+          <label class="form-label">Optional PIN (4-8 digits)</label>
+          <input type="password" inputmode="numeric" maxlength="8" class="form-input mono" id="regPin" placeholder="Optional PIN" />
         </div>
         <button type="submit" class="btn btn-emerald" data-i18n="registerBtn">Create & Save Account</button>
       </form>
@@ -645,8 +618,7 @@
   </div>
 </section>
 
-<!-- 2. MAIN WORKSPACE -->
-<div id="workspace" class="hidden">
+<div id="workspace">
   <header class="topbar">
     <div class="topbar-left">
       <button class="menu-trigger" onclick="openDrawer()" aria-label="Menu">
@@ -710,14 +682,13 @@
     </div>
 
     <div style="display:flex;flex-direction:column;gap:8px;">
-      <button class="btn btn-outline" onclick="lockWithPinNow()">Lock With PIN</button>
-      <button class="btn btn-crimson" onclick="signOutAccount()" data-i18n="logoutBtn">Sign Out</button>
+      <button class="btn btn-outline" onclick="openAccountModal()">Account / Sign In</button>
+      <button class="btn btn-crimson" onclick="signOutAccount()" data-i18n="logoutBtn">Reset Session</button>
     </div>
   </aside>
 
   <main class="main-wrap">
 
-    <!-- PAGE 1: QUOTES -->
     <section id="pageQuotes" class="page-sec">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
         <span style="font-size:0.74rem;color:var(--text-secondary);font-weight:700;" data-i18n="tapSymbolHint">Tap any pair to open Full-Screen Chart</span>
@@ -726,7 +697,6 @@
       <div id="quotesContainer"></div>
     </section>
 
-    <!-- PAGE 2: FULL-SCREEN MT5 CHART -->
     <section id="pageChart" class="page-sec hidden">
       <div class="chart-toolbar">
         <div style="display:flex;gap:5px;" id="tfButtons">
@@ -755,7 +725,7 @@
         <div class="param-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:9px;">
           <div class="param-cell">
             <label>Lot Size</label>
-            <input type="number" id="chartManualLot" value="0.05" step="0.01" min="0.01" />
+            <input type="number" id="chartManualLot" value="0.01" step="0.01" min="0.01" />
           </div>
           <div class="param-cell">
             <label>Stop Loss (Pips)</label>
@@ -774,7 +744,6 @@
       </div>
     </section>
 
-    <!-- PAGE 3: TRADE TERMINAL -->
     <section id="pageTrade" class="page-sec hidden">
       <div class="glass-card mt5-summary">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -851,8 +820,8 @@
           <div class="param-cell">
             <label data-i18n="lotModeLbl">Lot Sizing</label>
             <select id="inLotSizing">
+              <option value="0.01" selected>0.01 Fixed</option>
               <option value="AUTO">Auto-Compound</option>
-              <option value="0.01">0.01 Fixed</option>
               <option value="0.05">0.05 Fixed</option>
               <option value="0.10">0.10 Fixed</option>
             </select>
@@ -865,11 +834,13 @@
         </div>
       </div>
 
-      <div style="font-size:0.76rem;font-weight:800;color:var(--text-secondary);margin-bottom:7px;" id="positionsCountTitle">POSITIONS (0)</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+        <span style="font-size:0.76rem;font-weight:800;color:var(--text-secondary);" id="positionsCountTitle">POSITIONS (0)</span>
+        <button class="pill-btn active-live mono" onclick="syncBrokerAccountFromAPI(true)">REFRESH POSITIONS</button>
+      </div>
       <div id="openPositionsWrap"></div>
     </section>
 
-    <!-- PAGE 4: HISTORY -->
     <section id="pageHistory" class="page-sec hidden">
       <div class="glass-card" style="padding:13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
         <div>
@@ -881,7 +852,6 @@
       <div id="historyListWrap"></div>
     </section>
 
-    <!-- PAGE 5: ECONOMIC NEWS & SIGNALS + AUTO HISTORY -->
     <section id="pageNews" class="page-sec hidden">
       <div class="glass-card" style="padding:14px;margin-bottom:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
@@ -949,7 +919,6 @@
       </div>
     </section>
 
-    <!-- PAGE 6: CONNECT WITH BROKER -->
     <section id="pageBridge" class="page-sec hidden">
       <div class="glass-card" style="padding:15px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -1010,18 +979,17 @@
       </div>
     </section>
 
-    <!-- PAGE 7: APP SETTINGS -->
     <section id="pageSettings" class="page-sec hidden">
       <div class="glass-card" style="padding:15px;display:flex;flex-direction:column;gap:14px;">
         <strong style="font-size:0.95rem;" data-i18n="navSettings">App Settings</strong>
 
         <div class="form-group" style="margin:0;">
-          <label class="form-label">Daily Login PIN (4-8 digits)</label>
+          <label class="form-label">Optional PIN (4-8 digits)</label>
           <div style="display:flex;gap:8px;">
-            <input type="password" inputmode="numeric" minlength="4" maxlength="8" class="form-input mono" id="setDailyPin" placeholder="Set or change PIN" />
+            <input type="password" inputmode="numeric" minlength="4" maxlength="8" class="form-input mono" id="setDailyPin" placeholder="Optional PIN (won't block opening)" />
             <button class="btn btn-emerald" style="width:auto;padding:0 14px;" onclick="updateDailyPin()">Save PIN</button>
           </div>
-          <div class="mono" style="font-size:0.68rem;color:var(--text-secondary);margin-top:4px;" id="dailyPinStatus">PIN protection active for daily login</div>
+          <div class="mono" style="font-size:0.68rem;color:var(--text-secondary);margin-top:4px;" id="dailyPinStatus">Optional PIN only (app opens directly without PIN prompt)</div>
         </div>
 
         <div class="form-group" style="margin:0;">
@@ -1127,7 +1095,7 @@
       navNews: "Economic News & Signals",
       navBridge: "Connect with Broker",
       navSettings: "App Settings",
-      logoutBtn: "Sign Out",
+      logoutBtn: "Reset Session",
       tapSymbolHint: "Tap any pair to open Full-Screen Chart",
       balanceLabel: "Balance:",
       equityLabel: "Equity:",
@@ -1170,7 +1138,7 @@
       navNews: "Labaran Kasuwa & Signals",
       navBridge: "Hada Da Broker",
       navSettings: "Saitunan Manhaja (Settings)",
-      logoutBtn: "Fita Daga Asusu",
+      logoutBtn: "Sake Sabon Zama",
       tapSymbolHint: "Danna kowace kasuwa domin bude babban Chart",
       balanceLabel: "Uwar Kudi (Balance):",
       equityLabel: "Jimillar Kudi (Equity):",
@@ -1198,8 +1166,9 @@
     }
   };
 
-  const VAULT_USERS_KEY = "abquant_users_v4";
-  const VAULT_SESSION_KEY = "abquant_active_session_v4";
+  const VAULT_USERS_KEY = "abquant_users_v5";
+  const VAULT_SESSION_KEY = "abquant_active_session_v5";
+  const GUEST_STATE_KEY = "abquant_guest_state_v5";
 
   function todayStr() {
     const d = new Date();
@@ -1235,7 +1204,6 @@
 
   let app = {
     currentUserEmail: null,
-    pendingUserEmail: null,
     accountMode: "DEMO",
     demoBalance: 1000.00,
     demoStart: 1000.00,
@@ -1261,6 +1229,7 @@
     lang: "en",
     twelveApiKey: "",
     twelveConnected: false,
+    twelveStatusMsg: "NO KEY",
     broker: {
       connected: false,
       brokerSelect: "Exness",
@@ -1282,11 +1251,8 @@
     return sel;
   }
 
-  function saveUserVault() {
-    if (!app.currentUserEmail) return;
-    const users = loadAllUsers();
-    if (!users[app.currentUserEmail]) return;
-    users[app.currentUserEmail].data = {
+  function snapshotState() {
+    return {
       accountMode: app.accountMode,
       demoBalance: app.demoBalance,
       demoStart: app.demoStart,
@@ -1301,61 +1267,30 @@
       broker: app.broker,
       pullback: document.getElementById("setPullbackPct").value
     };
+  }
+
+  function saveUserVault() {
+    const snap = snapshotState();
+    localStorage.setItem(GUEST_STATE_KEY, JSON.stringify(snap));
+    if (!app.currentUserEmail) return;
+    const users = loadAllUsers();
+    if (!users[app.currentUserEmail]) return;
+    users[app.currentUserEmail].data = snap;
     saveAllUsers(users);
   }
 
-  /* =========================
-     AUTH & DAILY PIN FLOW
-  ========================= */
-  function showPinLockForUser(record) {
-    app.pendingUserEmail = record.email;
-    document.getElementById("pinWelcomeText").textContent = `${record.name} (${record.email})`;
-    document.getElementById("pinErrorBox").classList.add("hidden");
-    document.getElementById("inPinCode").value = "";
-    document.getElementById("pinLockBox").classList.remove("hidden");
-    document.getElementById("fullAuthBox").classList.add("hidden");
-  }
-
-  function switchToFullLogin() {
-    document.getElementById("pinLockBox").classList.add("hidden");
-    document.getElementById("fullAuthBox").classList.remove("hidden");
+  function openAccountModal() {
+    closeDrawer();
+    document.getElementById("workspace").classList.add("hidden");
+    document.getElementById("authScreen").classList.remove("hidden");
     toggleAuthForm("login");
   }
 
-  async function submitPinUnlock(e) {
-    e.preventDefault();
-    const pin = document.getElementById("inPinCode").value.trim();
-    const users = loadAllUsers();
-    const record = users[app.pendingUserEmail];
-    if (!record || !record.pinHash) {
-      switchToFullLogin();
-      return;
-    }
-    const attempt = await sha256Hex("PIN::" + pin);
-    if (attempt !== record.pinHash) {
-      const err = document.getElementById("pinErrorBox");
-      err.textContent = "Wrong PIN. Try again or sign in with email & password.";
-      err.classList.remove("hidden");
-      return;
-    }
-    localStorage.setItem(VAULT_SESSION_KEY, record.email);
-    hydrateUserSession(record);
-    toast("Unlocked with PIN.");
-  }
-
-  function lockWithPinNow() {
-    saveUserVault();
-    app.botRunning = false;
-    closeDrawer();
-    const users = loadAllUsers();
-    const record = users[app.currentUserEmail];
-    document.getElementById("workspace").classList.add("hidden");
-    document.getElementById("authScreen").classList.remove("hidden");
-    if (record && record.pinHash) {
-      showPinLockForUser(record);
-    } else {
-      switchToFullLogin();
-    }
+  function openGuestTerminalNow() {
+    document.getElementById("authScreen").classList.add("hidden");
+    document.getElementById("workspace").classList.remove("hidden");
+    updateAllUI();
+    drawMT5Chart();
   }
 
   async function updateDailyPin() {
@@ -1365,12 +1300,13 @@
       return;
     }
     const users = loadAllUsers();
-    if (!users[app.currentUserEmail]) return;
-    users[app.currentUserEmail].pinHash = await sha256Hex("PIN::" + newPin);
-    saveAllUsers(users);
+    if (app.currentUserEmail && users[app.currentUserEmail]) {
+      users[app.currentUserEmail].pinHash = await sha256Hex("PIN::" + newPin);
+      saveAllUsers(users);
+    }
     document.getElementById("setDailyPin").value = "";
-    document.getElementById("dailyPinStatus").textContent = "Daily PIN updated & saved.";
-    toast("Daily PIN saved.");
+    document.getElementById("dailyPinStatus").textContent = "Optional PIN saved (will never block opening)";
+    toast("Optional PIN saved.");
   }
 
   function toggleAuthForm(mode) {
@@ -1396,48 +1332,26 @@
     const pin = document.getElementById("regPin").value.trim();
 
     if (p1 !== p2) { showAuthError("Passwords do not match."); return; }
-    if (!/^\d{4,8}$/.test(pin)) { showAuthError("PIN must be 4 to 8 digits."); return; }
+    if (pin && !/^\d{4,8}$/.test(pin)) { showAuthError("PIN must be 4 to 8 digits."); return; }
 
     const users = loadAllUsers();
     if (users[email]) { showAuthError("Account already exists. Please Sign In."); return; }
 
     const passHash = await sha256Hex(p1);
-    const pinHash = await sha256Hex("PIN::" + pin);
+    const pinHash = pin ? await sha256Hex("PIN::" + pin) : null;
 
     users[email] = {
       name,
       email,
       passHash,
       pinHash,
-      data: {
-        accountMode: "DEMO",
-        demoBalance: 1000.00,
-        demoStart: 1000.00,
-        liveBalance: 0.00,
-        liveStart: 0.00,
-        history: [],
-        upcomingNews: defaultNewsItems(),
-        newsHistory: [],
-        theme: "dark",
-        lang: "en",
-        twelveApiKey: "",
-        broker: {
-          connected: false,
-          brokerSelect: "Exness",
-          customBroker: "",
-          name: "Exness",
-          server: "Exness-MT5Real14",
-          login: "",
-          accountId: "",
-          endpoint: "",
-          token: ""
-        }
-      }
+      data: snapshotState()
     };
     saveAllUsers(users);
     localStorage.setItem(VAULT_SESSION_KEY, email);
-    hydrateUserSession(users[email]);
-    toast("Account & daily PIN saved.");
+    hydrateSessionData(users[email].data, name, email);
+    openGuestTerminalNow();
+    toast("Account saved.");
   }
 
   async function submitLogin(e) {
@@ -1450,13 +1364,13 @@
     const attemptHash = await sha256Hex(pass);
     if (attemptHash !== record.passHash) { showAuthError("Invalid password."); return; }
     localStorage.setItem(VAULT_SESSION_KEY, email);
-    hydrateUserSession(record);
+    hydrateSessionData(record.data || {}, record.name, record.email);
+    openGuestTerminalNow();
     toast("Signed in: " + record.name);
   }
 
-  function hydrateUserSession(record) {
-    app.currentUserEmail = record.email;
-    const d = record.data || {};
+  function hydrateSessionData(d, name = "Trader", email = "local@abquant.io") {
+    app.currentUserEmail = email === "local@abquant.io" ? null : email;
     app.accountMode = d.accountMode || "DEMO";
     app.demoBalance = d.demoBalance ?? 1000.00;
     app.demoStart = d.demoStart ?? app.demoBalance;
@@ -1480,8 +1394,8 @@
       token: ""
     }, d.broker || {});
 
-    document.getElementById("drawerUserName").textContent = record.name;
-    document.getElementById("drawerUserEmail").textContent = record.email;
+    document.getElementById("drawerUserName").textContent = name;
+    document.getElementById("drawerUserEmail").textContent = email;
     document.getElementById("setTwelveApiKey").value = app.twelveApiKey;
     document.getElementById("customNewsDate").value = todayStr();
     if (d.pullback) document.getElementById("setPullbackPct").value = d.pullback;
@@ -1499,30 +1413,21 @@
     setAppLang(app.lang, false);
     setAccountMode(app.accountMode, false);
     updateBridgeBadges();
-
-    document.getElementById("authScreen").classList.add("hidden");
-    document.getElementById("workspace").classList.remove("hidden");
-    goPage("Quotes");
     renderHistory();
     checkAndMoveReleasedNews();
-    syncTwelveDataNow();
-    if (app.broker.connected) syncBrokerAccountFromAPI(false);
   }
 
   function signOutAccount() {
     saveUserVault();
     app.botRunning = false;
+    app.currentUserEmail = null;
     localStorage.removeItem(VAULT_SESSION_KEY);
     closeDrawer();
-    document.getElementById("workspace").classList.add("hidden");
-    document.getElementById("authScreen").classList.remove("hidden");
-    switchToFullLogin();
-    document.getElementById("inPass").value = "";
+    document.getElementById("drawerUserName").textContent = "Trader";
+    document.getElementById("drawerUserEmail").textContent = "local@abquant.io";
+    toast("Session reset — still open directly.");
   }
 
-  /* =========================
-     TWELVEDATA HISTORICAL + LIVE FEED
-  ========================= */
   const SYMBOLS = {
     XAUUSD: { tdSym: "XAU/USD", desc: "Gold vs US Dollar", price: 3549.40, step: 0.42, spread: 14, dec: 2, candles: [] },
     EURUSD: { tdSym: "EUR/USD", desc: "Euro vs US Dollar", price: 1.08540, step: 0.00016, spread: 8, dec: 5, candles: [] },
@@ -1548,6 +1453,7 @@
     const stEl = document.getElementById("twelveApiStatus");
     if (!key) {
       app.twelveConnected = false;
+      app.twelveStatusMsg = "NO KEY";
       badge.textContent = "FEED ENGINE";
       stEl.textContent = "Status: Enter TwelveData API key for live/historical candles";
       return;
@@ -1560,6 +1466,9 @@
       const data = await res.json();
 
       let updated = 0;
+      let apiMsg = "";
+      if (data && data.message) apiMsg = data.message;
+
       Object.keys(SYMBOLS).forEach(sym => {
         const s = SYMBOLS[sym];
         const entry = data[s.tdSym] || (Object.keys(SYMBOLS).length === 1 ? data : null);
@@ -1581,6 +1490,7 @@
       const tsUrl = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(activeObj.tdSym)}&interval=${interval}&outputsize=55&apikey=${encodeURIComponent(key)}`;
       const tsRes = await fetch(tsUrl);
       const tsData = await tsRes.json();
+      if (tsData && tsData.message && !apiMsg) apiMsg = tsData.message;
 
       if (Array.isArray(tsData.values) && tsData.values.length > 5) {
         const parsed = tsData.values.slice().reverse().map(v => ({
@@ -1593,24 +1503,28 @@
         if (parsed.length > 5) {
           activeObj.candles = parsed;
           activeObj.price = parsed[parsed.length - 1].c;
+          updated = Math.max(updated, 1);
         }
       }
 
       if (updated > 0) {
         app.twelveConnected = true;
+        app.twelveStatusMsg = `TD LIVE (${updated})`;
         badge.textContent = `TWELVEDATA (${updated} LIVE)`;
         badge.className = "pill-btn active-live mono";
         stEl.textContent = `Status: Synced ${updated} pairs + ${app.timeframe} chart candles`;
       } else {
         app.twelveConnected = false;
-        badge.textContent = "FEED ENGINE";
+        app.twelveStatusMsg = apiMsg ? "TD LIMIT/PLAN" : "TD ENGINE";
+        badge.textContent = "TD LIMIT / ENGINE";
         badge.className = "pill-btn active-demo mono";
-        stEl.textContent = "Status: Key limit/plan message; chart & tick engine running";
+        stEl.textContent = apiMsg ? `Status: ${apiMsg}` : "Status: TwelveData limit/plan reached; local feed active";
       }
       updateAllUI();
       drawMT5Chart();
     } catch {
       app.twelveConnected = false;
+      app.twelveStatusMsg = "TD NET ERR";
       badge.textContent = "FEED ENGINE";
       stEl.textContent = "Status: Network/CORS fallback active";
     }
@@ -1747,9 +1661,6 @@
     toast("Demo balance reset to $" + amt.toFixed(2));
   }
 
-  /* =========================
-     REAL CONNECTION & REAL ORDER EXECUTION
-  ========================= */
   function handleBrokerSelection() {
     const sel = document.getElementById("brBrokerSelect").value;
     const isCustom = sel === "CUSTOM";
@@ -1838,6 +1749,13 @@
     }
   }
 
+  function normalizePositionsArray(raw) {
+    if (Array.isArray(raw)) return raw;
+    if (raw && Array.isArray(raw.positions)) return raw.positions;
+    if (raw && Array.isArray(raw.data)) return raw.data;
+    return [];
+  }
+
   async function syncBrokerAccountFromAPI(showFeedback = true) {
     const endpoint = getNormalizedBaseEndpoint();
     const token = (document.getElementById("brToken").value || app.broker.token || "").trim();
@@ -1863,13 +1781,12 @@
       }
 
       if (typeof data.balance === "number" && !Number.isNaN(data.balance)) {
-        if (app.accountMode === "LIVE") {
-          app.liveBalance = +data.balance.toFixed(2);
-          app.liveEquity = typeof data.equity === "number" ? +data.equity.toFixed(2) : app.liveBalance;
-          app.liveMargin = typeof data.margin === "number" ? +data.margin.toFixed(2) : 0;
-          app.liveFreeMargin = typeof data.freeMargin === "number" ? +data.freeMargin.toFixed(2) : app.liveEquity;
-        } else {
-          app.demoBalance = +data.balance.toFixed(2);
+        app.liveBalance = +data.balance.toFixed(2);
+        app.liveEquity = typeof data.equity === "number" ? +data.equity.toFixed(2) : app.liveBalance;
+        app.liveMargin = typeof data.margin === "number" ? +data.margin.toFixed(2) : 0;
+        app.liveFreeMargin = typeof data.freeMargin === "number" ? +data.freeMargin.toFixed(2) : app.liveEquity;
+        if (app.accountMode === "DEMO") {
+          app.demoBalance = app.liveBalance;
         }
       }
 
@@ -1877,24 +1794,22 @@
         logEl.textContent = `Connected (${app.broker.name}) • Bal: $${Number(data.balance || 0).toFixed(2)} • Eq: $${Number(data.equity || 0).toFixed(2)}`;
       }
 
-      // Fetch real open positions
       try {
         const pRes = await fetch(`${endpoint}/users/current/accounts/${encodeURIComponent(accountId)}/positions`, { headers });
         if (pRes.ok) {
           const pData = await pRes.json();
-          if (Array.isArray(pData)) {
-            app.positions = pData.map((pos, idx) => ({
-              id: pos.id || idx,
-              symbol: (pos.symbol || "XAUUSD").replace("/", ""),
-              side: (pos.type || "").includes("SELL") ? "SELL" : "BUY",
-              lot: Number(pos.volume || 0.01),
-              entry: Number(pos.openPrice || 0),
-              sl: Number(pos.stopLoss || 0),
-              tp: Number(pos.takeProfit || 0),
-              pnl: Number(pos.profit ?? 0),
-              time: "LIVE"
-            }));
-          }
+          const list = normalizePositionsArray(pData);
+          app.positions = list.map((pos, idx) => ({
+            id: pos.id || pos.positionId || idx,
+            symbol: (pos.symbol || "XAUUSD").replace("/", ""),
+            side: String(pos.type || "").toUpperCase().includes("SELL") ? "SELL" : "BUY",
+            lot: Number(pos.volume || 0.01),
+            entry: Number(pos.openPrice || 0),
+            sl: Number(pos.stopLoss || 0),
+            tp: Number(pos.takeProfit || 0),
+            pnl: Number(pos.profit ?? pos.unrealizedProfit ?? 0),
+            time: "MT5 LIVE"
+          }));
         }
       } catch {}
 
@@ -1947,8 +1862,26 @@
       const info = `Order Sent (${tradeBody.actionType || tradeBody.action}) ${tradeBody.symbol || ""} ${tradeBody.volume || ""}`;
       if (statusLine) statusLine.textContent = "Execution Status: " + info;
       if (logEl) logEl.textContent = "Last Real Action: " + info;
+
+      if (tradeBody.symbol && (tradeBody.actionType === "ORDER_TYPE_BUY" || tradeBody.actionType === "ORDER_TYPE_SELL")) {
+        const symObj = SYMBOLS[tradeBody.symbol] || SYMBOLS.XAUUSD;
+        app.positions.push({
+          id: json.positionId || json.id || ("pending_" + Date.now()),
+          symbol: tradeBody.symbol,
+          side: tradeBody.actionType === "ORDER_TYPE_BUY" ? "BUY" : "SELL",
+          lot: Number(tradeBody.volume || 0.01),
+          entry: symObj.price,
+          sl: tradeBody.stopLoss || 0,
+          tp: tradeBody.takeProfit || 0,
+          pnl: 0,
+          time: "SENT"
+        });
+        updateAllUI();
+      }
+
       toast(info);
-      setTimeout(() => syncBrokerAccountFromAPI(false), 1200);
+      setTimeout(() => syncBrokerAccountFromAPI(false), 1500);
+      setTimeout(() => syncBrokerAccountFromAPI(false), 4000);
       return { ok: true, data: json };
     } catch (err) {
       if (statusLine) statusLine.textContent = `Execution Error: ${err.message}`;
@@ -2033,7 +1966,7 @@
     document.getElementById("botRunStatus").className = "mono text-crimson";
 
     for (const pos of app.positions) {
-      if (pos.id) {
+      if (pos.id && !String(pos.id).startsWith("pending_")) {
         await sendRealTradeRequest({
           actionType: "POSITION_CLOSE_ID",
           positionId: String(pos.id)
@@ -2101,13 +2034,13 @@
   function updateAllUI() {
     const bal = app.accountMode === "DEMO" ? app.demoBalance : app.liveBalance;
     const floatPnl = app.positions.reduce((a, p) => a + (Number(p.pnl) || 0), 0);
-    const equity = (app.accountMode === "LIVE" && app.liveEquity !== null)
+    const equity = (app.liveEquity !== null && app.broker.connected)
       ? app.liveEquity
       : +(bal + floatPnl).toFixed(2);
-    const usedMargin = (app.accountMode === "LIVE" && app.liveMargin !== null)
+    const usedMargin = (app.liveMargin !== null && app.broker.connected)
       ? app.liveMargin
       : +(app.positions.reduce((a, p) => a + (Number(p.lot) || 0) * 18, 0)).toFixed(2);
-    const freeMargin = (app.accountMode === "LIVE" && app.liveFreeMargin !== null)
+    const freeMargin = (app.liveFreeMargin !== null && app.broker.connected)
       ? app.liveFreeMargin
       : +(equity - usedMargin).toFixed(2);
 
@@ -2166,7 +2099,7 @@
           <div class="glass-card order-card">
             <div>
               <div style="font-weight:800;font-size:0.86rem;">${p.symbol} <span class="${sCls}">${p.side} ${Number(p.lot).toFixed(2)}</span></div>
-              <div class="mono" style="font-size:0.7rem;color:var(--text-secondary);">${Number(p.entry).toFixed(s.dec)} → ${s.price.toFixed(s.dec)} | SL:${p.sl} TP:${p.tp}</div>
+              <div class="mono" style="font-size:0.7rem;color:var(--text-secondary);">${Number(p.entry).toFixed(s.dec)} → ${s.price.toFixed(s.dec)} • ${p.time || "LIVE"}</div>
             </div>
             <div class="mono ${cls}" style="font-weight:800;font-size:0.95rem;">${p.pnl >= 0 ? "+" : "-"}$${Math.abs(p.pnl).toFixed(2)}</div>
           </div>
@@ -2365,7 +2298,7 @@
     const sig = getSignal(app.activeSymbol);
     document.getElementById("hudSym").textContent = `${app.activeSymbol} • ${app.timeframe}`;
     document.getElementById("hudSignal").textContent = `AI SIGNAL: ${sig}`;
-    document.getElementById("hudFeed").textContent = app.twelveConnected ? "FEED: TWELVEDATA" : "FEED: ENGINE";
+    document.getElementById("hudFeed").textContent = `FEED: ${app.twelveStatusMsg}`;
 
     let minP = Infinity, maxP = -Infinity;
     s.candles.forEach(c => { if (c.l < minP) minP = c.l; if (c.h > maxP) maxP = c.h; });
@@ -2447,18 +2380,23 @@
     const users = loadAllUsers();
     if (activeEmail && users[activeEmail]) {
       const rec = users[activeEmail];
-      if (rec.pinHash) {
-        showPinLockForUser(rec);
-      } else {
-        hydrateUserSession(rec);
-      }
+      hydrateSessionData(rec.data || {}, rec.name, rec.email);
+    } else {
+      try {
+        const guest = JSON.parse(localStorage.getItem(GUEST_STATE_KEY) || "null");
+        if (guest) hydrateSessionData(guest, "Trader", "local@abquant.io");
+      } catch {}
     }
+    updateAllUI();
+    drawMT5Chart();
+    if (app.twelveApiKey) syncTwelveDataNow();
+    if (app.broker.connected) syncBrokerAccountFromAPI(false);
   })();
 
   setInterval(marketTick, 1000);
   setInterval(checkAndMoveReleasedNews, 1000);
-  setInterval(syncTwelveDataNow, 30000);
-  setInterval(() => { if (app.broker.connected) syncBrokerAccountFromAPI(false); }, 12000);
+  setInterval(syncTwelveDataNow, 45000);
+  setInterval(() => { if (app.broker.connected) syncBrokerAccountFromAPI(false); }, 8000);
   window.addEventListener("resize", drawMT5Chart);
 </script>
 </body>
