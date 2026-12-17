@@ -1169,6 +1169,7 @@
   const VAULT_USERS_KEY = "abquant_users_v5";
   const VAULT_SESSION_KEY = "abquant_active_session_v5";
   const GUEST_STATE_KEY = "abquant_guest_state_v5";
+  let lastBotTradeTs = 0;
 
   function todayStr() {
     const d = new Date();
@@ -1682,7 +1683,7 @@
   function getNormalizedBaseEndpoint() {
     const raw = (document.getElementById("brEndpoint").value || app.broker.endpoint || "").trim();
     if (!raw) return "https://mt-client-api-v1.london.agiliumtrade.ai";
-    return raw.replace(/\/+$/, "").replace(/\/webhook\/order$/i, "");
+    return raw.replace(/\/+$/, "");
   }
 
   async function saveAndConnectMT5() {
@@ -1791,7 +1792,7 @@
       }
 
       if (logEl) {
-        logEl.textContent = `Connected (${app.broker.name}) • Bal: $${Number(data.balance || 0).toFixed(2)} • Eq: $${Number(data.equity || 0).toFixed(2)}`;
+        logEl.textContent = `Connected (${app.broker.name}) • Bal: $${Number(data.balance || 0).toFixed(2)} • Eq: $${Number(data.equity || 0).toFixed(2)} via ${endpoint}`;
       }
 
       try {
@@ -1816,8 +1817,9 @@
       updateAllUI();
       return true;
     } catch (err) {
-      if (logEl) logEl.textContent = `Connection Error: ${err.message}`;
-      if (showFeedback) toast("Connection error: " + err.message);
+      const detail = `${err.message} via ${endpoint}`;
+      if (logEl) logEl.textContent = `Connection Error: ${detail}`;
+      if (showFeedback) toast("Connection error: " + detail);
       return false;
     }
   }
@@ -1884,9 +1886,11 @@
       setTimeout(() => syncBrokerAccountFromAPI(false), 4000);
       return { ok: true, data: json };
     } catch (err) {
-      if (statusLine) statusLine.textContent = `Execution Error: ${err.message}`;
-      toast("Order request error: " + err.message);
-      return { ok: false, error: err.message };
+      const detail = `${err.message} via ${endpoint}`;
+      if (statusLine) statusLine.textContent = `Execution Error: ${detail}`;
+      if (logEl) logEl.textContent = `Trade Fetch Error: ${detail}`;
+      toast("Order request error: " + detail);
+      return { ok: false, error: detail };
     }
   }
 
@@ -1944,16 +1948,21 @@
       return;
     }
     app.botRunning = true;
+    app.basketSide = getSignal(app.activeSymbol);
+    const floatPnl = app.positions.reduce((a, p) => a + (Number(p.pnl) || 0), 0);
+    app.peakPnl = Math.max(0, +(floatPnl).toFixed(2));
+    app.lastCloseTs = Date.now();
+    lastBotTradeTs = Date.now();
+
     document.getElementById("botRunStatus").textContent = "ACTIVE (" + app.botMode + ")";
     document.getElementById("botRunStatus").className = "mono text-emerald";
-    toast("AI Bot started (" + app.botMode + ").");
+    toast("AI Bot started (" + app.botMode + ") — auto-scaling active.");
 
-    const sig = getSignal(app.activeSymbol);
     const lotMode = document.getElementById("inLotSizing").value;
     const lot = lotMode === "AUTO" ? 0.01 : (parseFloat(lotMode) || 0.01);
 
     await sendRealTradeRequest({
-      actionType: sig === "BUY" ? "ORDER_TYPE_BUY" : "ORDER_TYPE_SELL",
+      actionType: app.basketSide === "BUY" ? "ORDER_TYPE_BUY" : "ORDER_TYPE_SELL",
       symbol: app.activeSymbol,
       volume: lot,
       comment: "ABQ_" + app.botMode
@@ -1962,6 +1971,8 @@
 
   async function haltAndCloseAll() {
     app.botRunning = false;
+    app.basketSide = null;
+    app.peakPnl = 0;
     document.getElementById("botRunStatus").textContent = "STOPPED";
     document.getElementById("botRunStatus").className = "mono text-crimson";
 
@@ -2024,6 +2035,24 @@
         haltAndCloseAll();
         document.getElementById("botRunStatus").textContent = "RISK HALTED";
         return;
+      }
+
+      const maxBasket = Math.max(1, Math.min(15, parseInt(document.getElementById("inMaxOrders").value, 10) || 8));
+      const cooldownMs = app.botMode === "NEWS" ? 7000 : (app.botMode === "SCALPING" ? 12000 : 18000);
+      const nowMs = Date.now();
+
+      if (app.positions.length < maxBasket && (nowMs - lastBotTradeTs) >= cooldownMs) {
+        lastBotTradeTs = nowMs;
+        const sig = app.botMode === "SCALPING" && app.basketSide ? app.basketSide : getSignal(app.activeSymbol);
+        const lotMode = document.getElementById("inLotSizing").value;
+        const lot = lotMode === "AUTO" ? 0.01 : (parseFloat(lotMode) || 0.01);
+
+        sendRealTradeRequest({
+          actionType: sig === "BUY" ? "ORDER_TYPE_BUY" : "ORDER_TYPE_SELL",
+          symbol: app.activeSymbol,
+          volume: lot,
+          comment: "ABQ_AUTO_" + app.botMode
+        });
       }
     }
 
