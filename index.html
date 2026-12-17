@@ -1683,7 +1683,11 @@
   function getNormalizedBaseEndpoint() {
     const raw = (document.getElementById("brEndpoint").value || app.broker.endpoint || "").trim();
     if (!raw) return "https://mt-client-api-v1.london.agiliumtrade.ai";
-    return raw.replace(/\/+$/, "");
+    let clean = raw.replace(/\/+$/, "");
+    if (!/^https?:\/\//i.test(clean)) {
+      clean = "https://" + clean;
+    }
+    return clean;
   }
 
   async function saveAndConnectMT5() {
@@ -1768,16 +1772,23 @@
       return false;
     }
 
-    const headers = { "auth-token": token, "Authorization": `Bearer ${token}` };
+    const headers = {
+      "Content-Type": "application/json",
+      "auth-token": token,
+      "Authorization": `Bearer ${token}`
+    };
     const accUrl = `${endpoint}/users/current/accounts/${encodeURIComponent(accountId)}/account-information`;
 
     try {
-      const res = await fetch(accUrl, { headers });
-      const data = await res.json().catch(() => ({}));
+      const res = await fetch(accUrl, { method: "GET", headers });
+      const rawText = await res.text();
+      let data = {};
+      try { data = JSON.parse(rawText); } catch { data = {}; }
+
       if (!res.ok) {
-        const msg = data.message || data.error || `HTTP ${res.status}`;
-        if (logEl) logEl.textContent = `Connection Failed: ${msg}`;
-        if (showFeedback) toast("Connection failed: " + msg);
+        const msg = data.message || data.error || rawText || `HTTP ${res.status}`;
+        if (logEl) logEl.textContent = `Connection Failed (HTTP ${res.status}): ${msg} [${accUrl}]`;
+        if (showFeedback) toast(`HTTP ${res.status}: ${msg}`);
         return false;
       }
 
@@ -1817,7 +1828,7 @@
       updateAllUI();
       return true;
     } catch (err) {
-      const detail = `${err.message} via ${endpoint}`;
+      const detail = `${err.message} -> ${accUrl}`;
       if (logEl) logEl.textContent = `Connection Error: ${detail}`;
       if (showFeedback) toast("Connection error: " + detail);
       return false;
